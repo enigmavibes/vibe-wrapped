@@ -90,6 +90,14 @@
   .slide.on .emoji { animation: pop 1s var(--ease) .15s both, float 4s ease-in-out 1.2s infinite; }
   @keyframes pop { 0% { transform: scale(0) rotate(-25deg); opacity: 0; } 60% { transform: scale(1.18) rotate(6deg); opacity: 1; } 100% { transform: none; } }
   @keyframes float { 50% { transform: translateY(-8px) rotate(-3deg); } }
+  .badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .badge { padding: 10px 8px; border-radius: 14px; text-align: center; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.18); text-shadow: none; }
+  .badge b { display: block; font-size: 26px; line-height: 1.1; }
+  .badge strong { display: block; font-size: 11.5px; font-weight: 800; margin-top: 4px; line-height: 1.15; }
+  .badge span { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; line-height: 1.2; }
+  .badge.locked { opacity: .38; filter: grayscale(1); }
+  .slide.on .badge { animation: pop .6s var(--ease) both; animation-delay: calc(.4s + var(--k) * 45ms); }
+  .still .slide.on .badge { animation: none; }
   .traits { display: flex; flex-wrap: wrap; gap: 8px; }
   .final { justify-content: flex-start; gap: 14px; padding-top: 78px; }
   .final canvas { width: 100%; height: auto; border-radius: 18px; box-shadow: 0 24px 70px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.12); }
@@ -289,6 +297,23 @@ function buildSlides(s) {
       rich('body rise', ['You averaged ', [pr.avgWords + ' words'], ' per prompt. Your longest one was ', [fmt(pr.longestWords) + ' words'], ' long.']),
       rich('body rise', ['You asked ', [fmt(pr.questions) + ' questions'], pr.shouty ? ' and went full CAPS LOCK ' : '', pr.shouty ? [pr.shouty + ' times'] : '', '.',
         pr.topOpener ? ' Favourite opening word: ' : '', pr.topOpener ? ['"' + pr.topOpener + '"'] : '']));
+
+  // Achievements
+  const ach = s.achievements || [];
+  if (ach.length) {
+    const unlocked = ach.filter((a) => a.unlocked);
+    const box = h('div', 'badges rise');
+    [...unlocked, ...ach.filter((a) => !a.unlocked)].slice(0, 12).forEach((a, k) => {
+      const b = h('div', 'badge' + (a.unlocked ? '' : ' locked'));
+      b.style.setProperty('--k', k);
+      b.title = a.desc;
+      b.append(h('b', null, a.unlocked ? a.emoji : '🔒'), h('strong', null, a.title), h('span', null, a.desc));
+      box.append(b);
+    });
+    add(h('p', 'kicker rise', 'Achievements'),
+        h('div', 'big rise', unlocked.length + ' / ' + ach.length + ' unlocked'),
+        box);
+  }
 
   // 12. Persona
   const traits = h('div', 'traits rise');

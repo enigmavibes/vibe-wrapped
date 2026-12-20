@@ -62,3 +62,14 @@ test('model and tool names are prettified', () => {
   assert.equal(normalizeTool('shell'), 'Bash');
   assert.equal(normalizeTool('ExitPlanMode'), null);
 });
+
+test('achievements unlock from stats', async () => {
+  const ev = [];
+  for (let d = 1; d <= 8; d++) ev.push({ source: 'claude', kind: 'prompt', ts: at(2026, 3, d), session: 's' + d, project: 'p', text: 'go' });
+  const s = await computeStats(from(ev), { year: 2026 });
+  const got = new Set(s.achievements.filter((a) => a.unlocked).map((a) => a.id));
+  assert.ok(got.has('hello-world'));
+  assert.ok(got.has('on-fire'), '8-day streak unlocks On Fire');
+  assert.ok(!got.has('unstoppable'));
+  assert.ok(s.achievements.length >= 15);
+});

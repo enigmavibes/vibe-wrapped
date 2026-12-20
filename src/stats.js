@@ -1,5 +1,6 @@
 import { languageOf } from './util.js';
 import { pickPersona } from './persona.js';
+import { unlockAchievements } from './achievements.js';
 
 const SESSION_GAP_MS = 20 * 60 * 1000;
 const NOVEL_TOKENS = 120_000; // ~90k words
@@ -234,5 +235,22 @@ export async function computeStats(eventIter, { year = new Date().getFullYear(),
     },
     persona,
     traits,
+    achievements: unlockAchievements({
+      prompts,
+      streak: streak.days,
+      activeDays: days.size,
+      busiestDay: busiest ? busiest.count : 0,
+      nightPrompts: hours.slice(0, 5).reduce((a, b) => a + b, 0),
+      longestSessionMin: longest.minutes,
+      tokens: totalTokens,
+      novels: t.output / NOVEL_TOKENS,
+      linesWritten: t.linesWritten,
+      toolCalls: t.toolCalls,
+      agentCalls: tools.get('Agent') || 0,
+      languages: languages.size,
+      polite: p.polite,
+      shouty: p.shouty,
+      sources: sources.size,
+    }),
   };
 }

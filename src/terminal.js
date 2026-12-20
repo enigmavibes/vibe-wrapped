@@ -54,6 +54,13 @@ export function renderTerminal(s) {
   L.push(bold('How you prompt'));
   L.push(`  ${bold(s.prompting.avgWords)} words per prompt on average · longest: ${bold(compact(s.prompting.longestWords))} words`);
   L.push(`  said please/thanks ${bold(s.prompting.polite)} times · asked ${bold(s.prompting.questions)} questions · CAPS-LOCK RAGE ×${bold(s.prompting.shouty)}`);
+  const ach = s.achievements || [];
+  const got = ach.filter((a) => a.unlocked);
+  if (ach.length) {
+    L.push('');
+    L.push(`${bold('Achievements')} ${dim(`${got.length}/${ach.length}`)}`);
+    L.push(`  ${got.map((a) => `${a.emoji} ${a.title}`).join(dim(' · ')) || dim('none yet')}`);
+  }
   L.push('');
   L.push(`  ${pink('Your persona:')} ${bold(`${s.persona.emoji} ${s.persona.title}`)}`);
   L.push(`  ${dim(s.persona.tagline)}`);
