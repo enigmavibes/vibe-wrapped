@@ -7,6 +7,7 @@
 Turn your local **Claude Code** and **Codex** history into an animated year-in-review story,<br>
 plus a shareable card. One command, zero dependencies, **100% offline**.
 
+[![npm](https://img.shields.io/npm/v/vibe-wrapped?color=ff2e93)](https://www.npmjs.com/package/vibe-wrapped)
 [![CI](https://github.com/enigmavibes/vibe-wrapped/actions/workflows/ci.yml/badge.svg)](https://github.com/enigmavibes/vibe-wrapped/actions/workflows/ci.yml)
 ![node](https://img.shields.io/badge/node-%E2%89%A518-3c873a)
 ![dependencies](https://img.shields.io/badge/dependencies-0-ff2e93)
@@ -26,9 +27,18 @@ npx vibe-wrapped
 ```
 
 That's it. It reads your local agent logs, prints a summary in your terminal and opens your story in the browser.
-Tap through it, then hit **Download card** and post it.
+Tap through it, then hit **Share my card**.
 
 > No logs yet, or just curious? `npx vibe-wrapped --demo`
+>
+> Want the latest `main`? `npx github:enigmavibes/vibe-wrapped`
+
+### The story
+
+- **13 animated slides**: from your totals to a GitHub-style heatmap of your year, your golden hour, your top projects, languages, tools and models.
+- **Stories-style controls**: tap or <kbd>→</kbd> to advance, <kbd>←</kbd> to go back, **hold** (or <kbd>P</kbd>) to pause, click a progress bar to jump.
+- **A share card** (1080×1350 PNG) drawn on the spot. On mobile, *Share my card* opens your phone's share sheet.
+- **A single HTML file** with no external requests, so it works offline and you can keep it forever.
 
 ## What's inside your Wrapped
 
@@ -41,6 +51,7 @@ Tap through it, then hit **Download card** and post it.
 | 🧑‍💻 **Top languages** | Your real stack, based on the files your agents touched |
 | 🛠️ **Top tools** | Bash? Edit? Sub-agents? What your agents actually did |
 | 🤖 **Models** | Which model carried you, ranked by tokens |
+| 🗓️ **Your year** | A day-by-day heatmap and your biggest month |
 | 📅 **Streaks** | Longest daily streak, busiest day, longest session |
 | 🎩 **Prompt style** | Words per prompt, how often you said *please*, CAPS-LOCK RAGE count |
 | ✨ **Your persona** | One of 12 coding archetypes, plus your secondary traits |
