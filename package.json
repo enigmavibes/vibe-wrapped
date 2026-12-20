@@ -1,6 +1,6 @@
 {
   "name": "vibe-wrapped",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Spotify Wrapped for your AI coding agents. Turns your local Claude Code & Codex logs into a shareable year-in-review. 100% offline, zero dependencies.",
   "type": "module",
   "bin": {
