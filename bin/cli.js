@@ -13,6 +13,25 @@ import { demoEvents } from '../src/demo.js';
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const SOURCES = { claude, codex };
 
+const MSG = {
+  en: {
+    reading: 'reading your agent logs locally…',
+    none: (y) => `No AI coding activity found for ${y === 'all' ? 'any year' : y}.`,
+    found: (ys, last) => `Found activity in: ${ys} → try --year ${last} or --all`,
+    looked: 'Looked in ~/.claude/projects and ~/.codex/sessions. Try --demo to see what it looks like.',
+    ready: (f) => `✦ Your story is ready: ${f}`,
+    open: 'open it in a browser to watch & download your card',
+  },
+  fr: {
+    reading: 'lecture de tes logs d\'agents en local…',
+    none: (y) => `Aucune activité de code IA trouvée pour ${y === 'all' ? 'aucune année' : y}.`,
+    found: (ys, last) => `Activité trouvée en : ${ys} → essaie --year ${last} ou --all`,
+    looked: 'Dossiers lus : ~/.claude/projects et ~/.codex/sessions. Essaie --demo pour voir à quoi ça ressemble.',
+    ready: (f) => `✦ Ta story est prête : ${f}`,
+    open: 'ouvre-la dans un navigateur pour la regarder et télécharger ta carte',
+  },
+};
+
 const HELP = `
   vibe-wrapped ${pkg.version}
   Spotify Wrapped for your AI coding agents. 100% local.
@@ -78,6 +97,8 @@ async function main() {
   const lang = (o.lang || (sysLang.startsWith('fr') ? 'fr' : 'en')).toLowerCase();
   if (!['en', 'fr'].includes(lang)) throw new Error(`Unsupported --lang "${o.lang}". Available: en, fr`);
 
+  const m = MSG[lang];
+
   let iter;
   if (o.demo) iter = demoEvents(year);
   else {
@@ -86,7 +107,7 @@ async function main() {
     iter = merge(wanted.map((w) => SOURCES[w].events()));
   }
 
-  if (!o.json) process.stderr.write('  reading your agent logs locally…\r');
+  if (!o.json) process.stderr.write(`  ${m.reading}\r`);
   const stats = await computeStats(iter, { year, all: o.all, hideProjects: o['hide-projects'], lang });
   if (!o.json) process.stderr.write(process.stderr.isTTY ? '\r\x1b[K' : '\n');
   if (o.demo) stats.demo = true;
@@ -95,9 +116,9 @@ async function main() {
 
   if (!stats.totals.prompts) {
     const others = stats.availableYears.filter((y) => y !== year);
-    console.error(`\n  No AI coding activity found for ${o.all ? 'any year' : year}.`);
-    if (others.length && !o.all) console.error(`  Found activity in: ${others.join(', ')} → try --year ${others[others.length - 1]} or --all`);
-    else console.error('  Looked in ~/.claude/projects and ~/.codex/sessions. Try --demo to see what it looks like.');
+    console.error(`\n  ${m.none(o.all ? 'all' : year)}`);
+    if (others.length && !o.all) console.error(`  ${m.found(others.join(', '), others[others.length - 1])}`);
+    else console.error(`  ${m.looked}`);
     process.exitCode = 1;
     return;
   }
@@ -108,9 +129,9 @@ async function main() {
     const out = resolve(o.out || `vibe-wrapped-${stats.year}.html`);
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, renderHtml(stats));
-    console.log(`  ✦ Your story is ready: ${out}`);
+    console.log(`  ${m.ready(out)}`);
     if (!o['no-open']) openInBrowser(out);
-    else console.log('    open it in a browser to watch & download your card');
+    else console.log(`    ${m.open}`);
     console.log('');
   }
 }
