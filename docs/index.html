@@ -97,7 +97,7 @@
       <span class="tag"><i></i> Works with Claude Code &amp; Codex</span>
       <h1>Your year in <span>vibe coding</span>, wrapped.</h1>
       <p class="lead">Turn your local AI agent history into an animated story and a card worth sharing. One command. Zero dependencies. Nothing leaves your machine.</p>
-      <div class="cmd"><span>npx vibe-wrapped</span><button id="copy" type="button">Copy</button></div>
+      <div class="cmd"><span>npx @enigmavibes/vibe-wrapped</span><button id="copy" type="button">Copy</button></div>
       <div class="ctas">
         <a class="btn primary" href="demo/">▶ Full-screen demo</a>
         <a class="btn" href="https://github.com/enigmavibes/vibe-wrapped">★ Star on GitHub</a>
@@ -159,31 +159,31 @@
       </ul>
     </div>
     <pre class="reveal"><span class="c"># your year (default)</span>
-npx vibe-wrapped
+npx @enigmavibes/vibe-wrapped
 
 <span class="c"># everything you ever did</span>
-npx vibe-wrapped --all
+npx @enigmavibes/vibe-wrapped --all
 
 <span class="c"># en français</span>
-npx vibe-wrapped --lang fr
+npx @enigmavibes/vibe-wrapped --lang fr
 
 <span class="c"># share safely</span>
-npx vibe-wrapped --hide-projects
+npx @enigmavibes/vibe-wrapped --hide-projects
 
 <span class="c"># raw numbers for your own dashboards</span>
-npx vibe-wrapped --json</pre>
+npx @enigmavibes/vibe-wrapped --json</pre>
   </div>
 </section>
 
 <div class="wrap">
   <footer>
     <span>✦ vibe-wrapped · MIT · made by <a href="https://github.com/enigmavibes">enigmavibes</a></span>
-    <span><a href="https://github.com/enigmavibes/vibe-wrapped">GitHub</a> · <a href="https://www.npmjs.com/package/vibe-wrapped">npm</a> · <a href="https://github.com/enigmavibes/vibe-wrapped/issues/new/choose">Suggest an idea</a></span>
+    <span><a href="https://github.com/enigmavibes/vibe-wrapped">GitHub</a> · <a href="https://www.npmjs.com/package/@enigmavibes/vibe-wrapped">npm</a> · <a href="https://github.com/enigmavibes/vibe-wrapped/issues/new/choose">Suggest an idea</a></span>
   </footer>
 </div>
 <div class="toast" id="toast">Copied!</div>
 <script>
-  document.getElementById('copy').onclick = () => navigator.clipboard.writeText('npx vibe-wrapped').then(() => {
+  document.getElementById('copy').onclick = () => navigator.clipboard.writeText('npx @enigmavibes/vibe-wrapped').then(() => {
     const t = document.getElementById('toast'); t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1400);
   });
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });

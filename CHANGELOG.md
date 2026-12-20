@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [0.2.0] - 2026-12-20
 
+### Changed
+- Published on npm as `@enigmavibes/vibe-wrapped` (the unscoped name was refused as too close to an existing package). The command is still `vibe-wrapped` once installed.
+
 ### Added
 - **Achievements**: 17 badges unlocked by your stats (streaks, tokens, night prompts, sub-agents, languages…), shown in a new story slide and in the terminal.
 - **French** (`--lang fr`): story, card, personas, achievements and terminal summary, with French number and date formats. Picked automatically on a French system.
@@ -13,7 +16,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ## [0.1.0] - 2026-12-20
 
 ### Added
-- `npx vibe-wrapped`: reads local Claude Code and Codex CLI logs, fully offline.
+- `npx @enigmavibes/vibe-wrapped`: reads local Claude Code and Codex CLI logs, fully offline.
 - Terminal summary with sparkline and rankings.
 - 13-slide animated story: totals, tokens, year heatmap, golden hour, top projects, languages, tools, models, streaks, prompt style, persona.
 - Stories-style controls: tap, arrow keys, hold or <kbd>P</kbd> to pause, click a progress bar to jump.

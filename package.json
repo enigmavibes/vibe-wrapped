@@ -1,5 +1,5 @@
 {
-  "name": "vibe-wrapped",
+  "name": "@enigmavibes/vibe-wrapped",
   "version": "0.2.0",
   "description": "Spotify Wrapped for your AI coding agents. Turns your local Claude Code & Codex logs into a shareable year-in-review. 100% offline, zero dependencies.",
   "type": "module",
@@ -39,5 +39,8 @@
   "homepage": "https://github.com/enigmavibes/vibe-wrapped#readme",
   "bugs": {
     "url": "https://github.com/enigmavibes/vibe-wrapped/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
