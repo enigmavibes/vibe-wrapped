@@ -14,7 +14,7 @@ plus a shareable card. One command, zero dependencies, **100% offline**.
 ![privacy](https://img.shields.io/badge/data-never%20leaves%20your%20machine-7b2fff)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**[▶ See the live demo](https://enigmavibes.github.io/vibe-wrapped/)**
+**[🌐 Website](https://enigmavibes.github.io/vibe-wrapped/) · [▶ Live demo](https://enigmavibes.github.io/vibe-wrapped/demo/)**
 
 <img src="assets/preview.png" alt="vibe-wrapped story slides and share card" width="100%">
 
