@@ -22,13 +22,13 @@ plus a shareable card. One command, zero dependencies, **100% offline**.
 ## Get your Wrapped
 
 ```bash
-npx github:enigmavibes/vibe-wrapped
+npx vibe-wrapped
 ```
 
 That's it. It reads your local agent logs, prints a summary in your terminal and opens your story in the browser.
 Tap through it, then hit **Download card** and post it.
 
-> No logs yet, or just curious? `npx github:enigmavibes/vibe-wrapped --demo`
+> No logs yet, or just curious? `npx vibe-wrapped --demo`
 
 ## What's inside your Wrapped
 
