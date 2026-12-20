@@ -168,7 +168,7 @@ const I18N = {
     styleBody2: (p) => ['You asked ', [fmt(p.questions) + ' questions'], p.shouty ? ' and went full CAPS LOCK ' : '', p.shouty ? [p.shouty + ' times'] : '', '.', p.topOpener ? ' Favourite opening word: ' : '', p.topOpener ? ['"' + p.topOpener + '"'] : ''],
     achKicker: 'Achievements', achBig: (a, b) => a + ' / ' + b + ' unlocked',
     personaKicker: 'Your coding persona is', stripThe: /^The /,
-    cardLabel: 'Your Vibe Wrapped share card', share: 'Share my card', dl: 'Download PNG', copy: 'Copy summary', replay: '↺ Replay',
+    cardLabel: 'Your Vibe Wrapped share card', share: 'Share my card', dl: 'Card 4:5', dlStory: 'Story 9:16', storyTitle: (y) => 'MY ' + String(y).toUpperCase() + ' IN VIBE CODING', copy: 'Copy summary', replay: '↺ Replay',
     finalKicker: (y) => 'Your ' + y + ' in one card',
     summary: (y, s, t) => 'My ' + y + ' Vibe Wrapped: ' + s.persona.emoji + ' ' + s.persona.title + '\n' + fmt(t.prompts) + ' prompts · ' + fmt(t.tokens) + ' tokens · ' + t.activeDays + ' active days · ' + s.streak.days + '-day streak\nGet yours (100% local): https://' + REPO,
     saved: (f) => 'Saved ' + f, savedCopied: 'Card saved · caption copied', copied: 'Copied!', copyFail: 'Copy failed',
@@ -203,7 +203,7 @@ const I18N = {
     styleBody2: (p) => ['Tu as posé ', [fmt(p.questions) + ' questions'], p.shouty ? ' et tu as écrit EN MAJUSCULES ' : '', p.shouty ? [p.shouty + ' fois'] : '', '.', p.topOpener ? ' Ton premier mot préféré : ' : '', p.topOpener ? ['« ' + p.topOpener + ' »'] : ''],
     achKicker: 'Succès', achBig: (a, b) => a + ' / ' + b + ' débloqués',
     personaKicker: 'Ton profil de codeur', stripThe: /^(Le |La |L')/,
-    cardLabel: 'Ta carte Vibe Wrapped', share: 'Partager ma carte', dl: 'Télécharger le PNG', copy: 'Copier le résumé', replay: '↺ Revoir',
+    cardLabel: 'Ta carte Vibe Wrapped', share: 'Partager ma carte', dl: 'Carte 4:5', dlStory: 'Story 9:16', storyTitle: (y) => 'MON ' + String(y).toUpperCase() + ' EN VIBE CODING', copy: 'Copier le résumé', replay: '↺ Revoir',
     finalKicker: (y) => 'Ton ' + y + ' en une carte',
     summary: (y, s, t) => 'Mon Vibe Wrapped ' + y + ' : ' + s.persona.emoji + ' ' + s.persona.title + '\n' + fmt(t.prompts) + ' prompts · ' + fmt(t.tokens) + ' tokens · ' + t.activeDays + ' jours actifs · série de ' + s.streak.days + ' jours\nLe tien (100 % local) : https://' + REPO,
     saved: (f) => f + ' enregistré', savedCopied: 'Carte enregistrée · légende copiée', copied: 'Copié !', copyFail: 'Échec de la copie',
@@ -396,9 +396,10 @@ function buildSlides(s) {
   const btns = h('div', 'btns');
   const share = h('button', 'wide', S.share);
   const dl = h('button', 'ghost', S.dl);
+  const dlStory = h('button', 'ghost', S.dlStory);
   const copy = h('button', 'ghost', S.copy);
-  const replay = h('button', 'ghost wide', S.replay);
-  btns.append(share, dl, copy, replay);
+  const replay = h('button', 'ghost', S.replay);
+  btns.append(share, dl, dlStory, copy, replay);
   final.append(h('p', 'kicker', S.finalKicker(yearText)), canvas, btns);
   drawCard(canvas, s, cells, lvl);
 
@@ -406,6 +407,11 @@ function buildSlides(s) {
   const file = 'vibe-wrapped-' + s.year + '.png';
   const download = () => { const a = document.createElement('a'); a.download = file; a.href = canvas.toDataURL('image/png'); a.click(); toast(S.saved(file)); };
   dl.onclick = download;
+  dlStory.onclick = () => {
+    const sc = storyCanvas(canvas, s, yearText);
+    const a = document.createElement('a'); a.download = 'vibe-wrapped-' + s.year + '-story.png'; a.href = sc.toDataURL('image/png'); a.click();
+    toast(S.saved('vibe-wrapped-' + s.year + '-story.png'));
+  };
   share.onclick = () => canvas.toBlob(async (blob) => {
     const f = new File([blob], file, { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [f] })) {
@@ -418,6 +424,29 @@ function buildSlides(s) {
   copy.onclick = () => navigator.clipboard.writeText(summary).then(() => toast(S.copied), () => toast(S.copyFail));
   replay.onclick = () => go(0);
   return slides;
+}
+/** 1080×1920 version of the card for Instagram / TikTok stories. */
+function storyCanvas(card, s, yearText) {
+  const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920;
+  const ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, '#0d0420'); g.addColorStop(.5, '#3b1a78'); g.addColorStop(1, '#b0186a');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  [[200, 260, 520, 'rgba(0,209,255,.3)'], [900, 1700, 560, 'rgba(255,46,147,.35)']].forEach(([x, y, r, c]) => {
+    const rg = ctx.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, c); rg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+  });
+  const font = (w, px) => w + ' ' + px + 'px "Inter","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Arial,sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = font(800, 30); ctx.fillText('✦ VIBE WRAPPED ✦', W / 2, 190);
+  ctx.fillStyle = '#fff'; ctx.font = font(900, 58); ctx.fillText(S.storyTitle(yearText), W / 2, 270, W - 120);
+  const cw = 920, ch = cw * card.height / card.width, cx = (W - cw) / 2, cy = 340;
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 60; ctx.shadowOffsetY = 24;
+  roundRect(ctx, cx, cy, cw, ch, 36); ctx.fillStyle = '#000'; ctx.fill(); ctx.restore();
+  ctx.save(); roundRect(ctx, cx, cy, cw, ch, 36); ctx.clip(); ctx.drawImage(card, cx, cy, cw, ch); ctx.restore();
+  ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.font = font(800, 40); ctx.fillText(CMD, W / 2, cy + ch + 130);
+  ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.font = font(700, 28); ctx.fillText(REPO, W / 2, cy + ch + 180);
+  ctx.textAlign = 'left';
+  return cv;
 }
 function getLevelColor(l) { return { l0: 'rgba(255,255,255,.08)', l1: 'rgba(255,255,255,.3)', l2: 'rgba(255,255,255,.55)', l3: 'rgba(255,255,255,.8)', l4: '#fff' }[l]; }
 
@@ -557,9 +586,10 @@ function init() {
   });
   document.addEventListener('visibilitychange', () => setPaused(document.hidden));
 
-  const m = /^#(card|\d+)$/.exec(location.hash);
-  if (m && m[1] === 'card') { // bare card, for screenshots
-    const cv = slides[slides.length - 1].querySelector('canvas');
+  const m = /^#(card|story|\d+)$/.exec(location.hash);
+  if (m && (m[1] === 'card' || m[1] === 'story')) { // bare card, for screenshots
+    const card = slides[slides.length - 1].querySelector('canvas');
+    const cv = m[1] === 'story' ? storyCanvas(card, DATA, DATA.year === 'all' ? S.yearAll : String(DATA.year)) : card;
     document.body.replaceChildren(cv);
     cv.style.cssText = 'width:100vw;height:100vh;display:block';
     return;
