@@ -138,19 +138,99 @@ const DATA = /*__DATA__*/null;
 const REPO = 'github.com/enigmavibes/vibe-wrapped';
 const CMD = 'npx vibe-wrapped';
 
+const LANG = DATA && DATA.lang === 'fr' ? 'fr' : 'en';
+const LOCALE = LANG === 'fr' ? 'fr-FR' : 'en-US';
+const I18N = {
+  en: {
+    days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+    months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    allTime: 'All time', all: 'All', yearAll: 'all time',
+    demoPill: 'Demo data · get yours: ', privatePill: '🔒 Computed on your machine. Nothing left it.',
+    introKicker: 'Your year with AI agents', introBig: 'You didn\'t just code.\nYou vibed.',
+    promptsKicker: 'This year you sent', prompts: 'prompts',
+    promptsBody: (t) => ['across ', [fmt(t.sessions) + ' sessions'], ' on ', [t.activeDays + ' different days'], '. That\'s ', [fmt(t.hours) + ' hours'], ' of pair-programming with a machine.'],
+    tokensKicker: 'Your agents processed', tokens: 'tokens',
+    tokensBody: (t, s) => ['They wrote ', [fmt(t.outputTokens) + ' tokens'], ' of their own: about ', [s.fun.novels + ' novels'], '. And ', [fmt(t.linesWritten) + ' lines of code'], ' landed in ', [fmt(t.filesEdited) + ' files'], '.'],
+    heatKicker: (y) => 'Your ' + y + ' at a glance', heatBig: (n) => n + ' days of vibing', less: 'less ', more: ' more',
+    heatTip: (d, n) => d + ': ' + n + ' prompts',
+    heatBody: (m, n) => ['Your biggest month was ', [m], ', with ', [fmt(n) + ' prompts'], '.'],
+    hourKicker: 'Your golden hour',
+    hourBody: (s) => [[pct(s.nightShare)], ' of your prompts came after midnight, ', [pct(s.weekendShare)], ' on weekends. Favourite day: ', [S.days[s.peakWeekday] || '—'], '.'],
+    projKicker: 'Where you spent your time', projBody: 'was your main project.', unitPrompts: 'prompts',
+    langKicker: 'Your stack, according to your agents', langBig: (n) => n + ' was your #1', unitFiles: 'files',
+    toolKicker: 'What your agents actually did', toolBig: (n) => fmt(n) + ' tool calls',
+    modelKicker: 'Your co-pilots', modelBig: (n) => n + ' carried you', unitTokens: 'tokens',
+    dedKicker: 'Dedication', dayN: (n) => n + (n === 1 ? ' day' : ' days'), dedBig: (n) => n > 1 ? 'in a row. No breaks.' : 'One day at a time.',
+    tiles: ['longest session', 'busiest day', 'prompts that day', 'favourite day'],
+    styleKicker: 'How you talk to machines',
+    styleBig: (n) => n ? 'You said please or thanks ' + fmt(n) + ' times.' : 'You never once said please.',
+    styleBody1: (p) => ['You averaged ', [p.avgWords + ' words'], ' per prompt. Your longest one was ', [fmt(p.longestWords) + ' words'], ' long.'],
+    styleBody2: (p) => ['You asked ', [fmt(p.questions) + ' questions'], p.shouty ? ' and went full CAPS LOCK ' : '', p.shouty ? [p.shouty + ' times'] : '', '.', p.topOpener ? ' Favourite opening word: ' : '', p.topOpener ? ['"' + p.topOpener + '"'] : ''],
+    achKicker: 'Achievements', achBig: (a, b) => a + ' / ' + b + ' unlocked',
+    personaKicker: 'Your coding persona is', stripThe: /^The /,
+    cardLabel: 'Your Vibe Wrapped share card', share: 'Share my card', dl: 'Download PNG', copy: 'Copy summary', replay: '↺ Replay',
+    finalKicker: (y) => 'Your ' + y + ' in one card',
+    summary: (y, s, t) => 'My ' + y + ' Vibe Wrapped: ' + s.persona.emoji + ' ' + s.persona.title + '\n' + fmt(t.prompts) + ' prompts · ' + fmt(t.tokens) + ' tokens · ' + t.activeDays + ' active days · ' + s.streak.days + '-day streak\nGet yours (100% local): https://' + REPO,
+    saved: (f) => 'Saved ' + f, savedCopied: 'Card saved · caption copied', copied: 'Copied!', copyFail: 'Copy failed',
+    cardPersona: 'MY CODING PERSONA', cardStats: ['prompts', 'tokens', 'active days', 'with agents', 'longest streak', 'lines by AI'],
+    cardStack: 'Stack  ', cardModel: 'Model  ', cardPeak: 'Peak  ',
+    hintTouch: 'tap to continue · hold to pause', hintKeys: '← → to navigate · hold to pause', slide: 'Slide ',
+  },
+  fr: {
+    days: ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'],
+    months: ['janv', 'févr', 'mars', 'avr', 'mai', 'juin', 'juil', 'août', 'sept', 'oct', 'nov', 'déc'],
+    allTime: 'Depuis toujours', all: 'Tout', yearAll: 'depuis toujours',
+    demoPill: 'Données de démo · la tienne : ', privatePill: '🔒 Calculé sur ta machine. Rien n\'en est sorti.',
+    introKicker: 'Ton année avec les agents IA', introBig: 'Tu n\'as pas juste codé.\nTu as vibé.',
+    promptsKicker: 'Cette année, tu as envoyé', prompts: 'prompts',
+    promptsBody: (t) => ['en ', [fmt(t.sessions) + ' sessions'], ', sur ', [t.activeDays + ' jours différents'], '. Soit ', [fmt(t.hours) + ' heures'], ' de pair-programming avec une machine.'],
+    tokensKicker: 'Tes agents ont traité', tokens: 'tokens',
+    tokensBody: (t, s) => ['Ils ont écrit ', [fmt(t.outputTokens) + ' tokens'], ' eux-mêmes : environ ', [s.fun.novels + ' romans'], '. Et ', [fmt(t.linesWritten) + ' lignes de code'], ' ont atterri dans ', [fmt(t.filesEdited) + ' fichiers'], '.'],
+    heatKicker: (y) => 'Ton ' + y + ' en un coup d\'œil', heatBig: (n) => n + ' jours à vibe-coder', less: 'moins ', more: ' plus',
+    heatTip: (d, n) => d + ' : ' + n + ' prompts',
+    heatBody: (m, n) => ['Ton plus gros mois : ', [m], ', avec ', [fmt(n) + ' prompts'], '.'],
+    hourKicker: 'Ton heure de gloire',
+    hourBody: (s) => [[pct(s.nightShare)], ' de tes prompts après minuit, ', [pct(s.weekendShare)], ' le week-end. Jour préféré : ', [S.days[s.peakWeekday] || '—'], '.'],
+    projKicker: 'Là où tu as passé ton temps', projBody: 'était ton projet principal.', unitPrompts: 'prompts',
+    langKicker: 'Ta stack, selon tes agents', langBig: (n) => n + ' en n° 1', unitFiles: 'fichiers',
+    toolKicker: 'Ce que tes agents ont vraiment fait', toolBig: (n) => fmt(n) + ' appels d\'outils',
+    modelKicker: 'Tes copilotes', modelBig: (n) => n + ' t\'a porté', unitTokens: 'tokens',
+    dedKicker: 'Assiduité', dayN: (n) => n + (n === 1 ? ' jour' : ' jours'), dedBig: (n) => n > 1 ? 'd\'affilée. Sans pause.' : 'Un jour à la fois.',
+    tiles: ['plus longue session', 'jour le plus chargé', 'prompts ce jour-là', 'jour préféré'],
+    styleKicker: 'Comment tu parles aux machines',
+    styleBig: (n) => n ? 'Tu as dit merci ou s\'il te plaît ' + fmt(n) + ' fois.' : 'Tu n\'as jamais dit s\'il te plaît.',
+    styleBody1: (p) => ['En moyenne ', [p.avgWords + ' mots'], ' par prompt. Ton plus long faisait ', [fmt(p.longestWords) + ' mots'], '.'],
+    styleBody2: (p) => ['Tu as posé ', [fmt(p.questions) + ' questions'], p.shouty ? ' et tu as écrit EN MAJUSCULES ' : '', p.shouty ? [p.shouty + ' fois'] : '', '.', p.topOpener ? ' Ton premier mot préféré : ' : '', p.topOpener ? ['« ' + p.topOpener + ' »'] : ''],
+    achKicker: 'Succès', achBig: (a, b) => a + ' / ' + b + ' débloqués',
+    personaKicker: 'Ton profil de codeur', stripThe: /^(Le |La |L')/,
+    cardLabel: 'Ta carte Vibe Wrapped', share: 'Partager ma carte', dl: 'Télécharger le PNG', copy: 'Copier le résumé', replay: '↺ Revoir',
+    finalKicker: (y) => 'Ton ' + y + ' en une carte',
+    summary: (y, s, t) => 'Mon Vibe Wrapped ' + y + ' : ' + s.persona.emoji + ' ' + s.persona.title + '\n' + fmt(t.prompts) + ' prompts · ' + fmt(t.tokens) + ' tokens · ' + t.activeDays + ' jours actifs · série de ' + s.streak.days + ' jours\nLe tien (100 % local) : https://' + REPO,
+    saved: (f) => f + ' enregistré', savedCopied: 'Carte enregistrée · légende copiée', copied: 'Copié !', copyFail: 'Échec de la copie',
+    cardPersona: 'MON PROFIL DE CODEUR', cardStats: ['prompts', 'tokens', 'jours actifs', 'avec les agents', 'plus longue série', 'lignes par l\'IA'],
+    cardStack: 'Stack  ', cardModel: 'Modèle  ', cardPeak: 'Pic  ',
+    hintTouch: 'touche pour continuer · maintiens pour pause', hintKeys: '← → pour naviguer · maintiens pour pause', slide: 'Diapo ',
+  },
+};
+const S = I18N[LANG];
+
 const fmt = (n) => {
   if (n == null || !isFinite(n)) return '0';
   const a = Math.abs(n), r = (v, s) => (v >= 100 ? Math.round(v) : Math.round(v * 10) / 10) + s;
+  if (LANG === 'fr') {
+    const rf = (v, s) => String(v >= 100 ? Math.round(v) : Math.round(v * 10) / 10).replace('.', ',') + ' ' + s;
+    if (a >= 1e12) return rf(n / 1e12, 'T'); if (a >= 1e9) return rf(n / 1e9, 'Md');
+    if (a >= 1e6) return rf(n / 1e6, 'M'); if (a >= 1e4) return rf(n / 1e3, 'k');
+    return Math.round(n).toLocaleString('fr-FR');
+  }
   if (a >= 1e12) return r(n / 1e12, 'T'); if (a >= 1e9) return r(n / 1e9, 'B');
   if (a >= 1e6) return r(n / 1e6, 'M'); if (a >= 1e4) return r(n / 1e3, 'K');
   return Math.round(n).toLocaleString('en-US');
 };
-const hourLabel = (h) => h == null ? '—' : (h % 12 === 0 ? 12 : h % 12) + (h < 12 ? ' AM' : ' PM');
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const pct = (x) => Math.round((x || 0) * 100) + '%';
-const dur = (m) => !m ? '0 min' : m < 60 ? m + ' min' : Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + (m % 60) + 'm' : '');
-const niceDate = (d) => d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : '—';
+const hourLabel = (h) => h == null ? '—' : LANG === 'fr' ? h + ' h' : (h % 12 === 0 ? 12 : h % 12) + (h < 12 ? ' AM' : ' PM');
+const pct = (x) => Math.round((x || 0) * 100) + (LANG === 'fr' ? ' %' : '%');
+const dur = (m) => !m ? '0 min' : m < 60 ? m + ' min' : Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + (m % 60) + (LANG === 'fr' ? '' : 'm') : '');
+const niceDate = (d) => d ? new Date(d + 'T12:00:00').toLocaleDateString(LOCALE, { month: 'long', day: 'numeric' }) : '—';
 const pad = (n) => String(n).padStart(2, '0');
 const touch = matchMedia('(pointer: coarse)').matches;
 
@@ -182,7 +262,7 @@ function rank(items, key, unit) {
   return box;
 }
 
-/** Year calendar: one column per week, Monday on top. Returns { cells: [{date,count}|null], weeks } */
+/** Year calendar: one cell per day, columns are weeks, Monday on top. */
 function calendar(daily, year) {
   const first = new Date(year, 0, 1), last = new Date(year, 11, 31);
   const lead = (first.getDay() + 6) % 7;
@@ -223,80 +303,66 @@ function buildSlides(s) {
     slides.push(el);
     return el;
   };
-  const yearText = s.year === 'all' ? 'all time' : String(s.year);
+  const yearText = s.year === 'all' ? S.yearAll : String(s.year);
 
-  // 1. Intro
+  // Intro
   const intro = h('div', 'pill rise');
-  if (s.demo) { intro.append('Demo data · get yours: ', h('code', null, CMD)); }
-  else intro.append('🔒 Computed on your machine. Nothing left it.');
-  add(h('p', 'kicker rise', 'Your year with AI agents'),
-      h('div', 'mega rise', s.year === 'all' ? 'All' : String(s.year)),
-      h('div', 'big rise', 'You didn\'t just code.\nYou vibed.'),
+  if (s.demo) { intro.append(S.demoPill, h('code', null, CMD)); }
+  else intro.append(S.privatePill);
+  add(h('p', 'kicker rise', S.introKicker),
+      h('div', 'mega rise', s.year === 'all' ? S.all : String(s.year)),
+      h('div', 'big rise', S.introBig),
       intro);
   slides[0].querySelector('.big').style.whiteSpace = 'pre-line';
 
-  // 2. Prompts
-  add(h('p', 'kicker rise', 'This year you sent'),
-      counter(t.prompts),
-      h('div', 'big rise', 'prompts'),
-      rich('body rise', ['across ', [fmt(t.sessions) + ' sessions'], ' on ', [t.activeDays + ' different days'], '. That\'s ', [fmt(t.hours) + ' hours'], ' of pair-programming with a machine.']));
+  // Prompts
+  add(h('p', 'kicker rise', S.promptsKicker), counter(t.prompts), h('div', 'big rise', S.prompts), rich('body rise', S.promptsBody(t)));
 
-  // 3. Tokens
-  add(h('p', 'kicker rise', 'Your agents processed'),
-      counter(t.tokens),
-      h('div', 'big rise', 'tokens'),
-      rich('body rise', ['They wrote ', [fmt(t.outputTokens) + ' tokens'], ' of their own: about ', [s.fun.novels + ' novels'], '. And ', [fmt(t.linesWritten) + ' lines of code'], ' landed in ', [fmt(t.filesEdited) + ' files'], '.']));
+  // Tokens
+  add(h('p', 'kicker rise', S.tokensKicker), counter(t.tokens), h('div', 'big rise', S.tokens), rich('body rise', S.tokensBody(t, s)));
 
-  // 4. Year heatmap
+  // Year heatmap
   const year = heatYear(s);
   const cells = calendar(s.daily || {}, year);
   const lvl = levels(cells);
   const heat = h('div', 'heat rise');
   cells.forEach((c, i) => {
     const el = h('i', c ? 'l' + lvl(c.count) : 'x');
-    if (c) { el.title = niceDate(c.date) + ': ' + c.count + ' prompts'; el.style.transitionDelay = Math.floor(i / 7) * 14 + 'ms'; }
+    if (c) { el.title = S.heatTip(niceDate(c.date), c.count); el.style.transitionDelay = Math.floor(i / 7) * 14 + 'ms'; }
     heat.append(el);
   });
-  const months = h('div', 'months rise'); MONTHS.forEach((m) => months.append(h('span', null, m)));
-  const legend = h('div', 'legend rise'); legend.append('less ');
-  ['l0', 'l1', 'l2', 'l3', 'l4'].forEach((l) => { const i = h('i', ''); i.className = ''; i.style.background = getLevelColor(l); legend.append(i); });
-  legend.append(' more');
+  const months = h('div', 'months rise'); S.months.forEach((m) => months.append(h('span', null, m)));
+  const legend = h('div', 'legend rise'); legend.append(S.less);
+  ['l0', 'l1', 'l2', 'l3', 'l4'].forEach((l) => { const i = h('i'); i.style.background = getLevelColor(l); legend.append(i); });
+  legend.append(S.more);
   const bestMonth = s.months.indexOf(Math.max(...s.months));
-  add(h('p', 'kicker rise', 'Your ' + year + ' at a glance'),
-      h('div', 'big rise', t.activeDays + ' days of vibing'),
+  add(h('p', 'kicker rise', S.heatKicker(year)),
+      h('div', 'big rise', S.heatBig(t.activeDays)),
       heat, months, legend,
-      rich('body rise', ['Your biggest month was ', [new Date(2000, bestMonth, 1).toLocaleDateString('en-US', { month: 'long' })], ', with ', [fmt(s.months[bestMonth]) + ' prompts'], '.']));
+      rich('body rise', S.heatBody(new Date(2000, bestMonth, 1).toLocaleDateString(LOCALE, { month: 'long' }), s.months[bestMonth])));
 
-  // 5. Golden hour
+  // Golden hour
   const peak = Math.max(...s.hours, 1);
   const chart = h('div', 'chart rise');
   s.hours.forEach((v, i) => { const b = h('i', i === s.peakHour ? 'peak' : ''); b.style.height = Math.max(3, (v / peak) * 100) + '%'; b.style.transitionDelay = (i * 25) + 'ms'; chart.append(b); });
   const axis = h('div', 'axis rise'); ['00h', '06h', '12h', '18h', '23h'].forEach((x) => axis.append(h('span', null, x)));
-  add(h('p', 'kicker rise', 'Your golden hour'),
-      h('div', 'huge rise', hourLabel(s.peakHour)),
-      chart, axis,
-      rich('body rise', [[pct(s.nightShare)], ' of your prompts came after midnight, ', [pct(s.weekendShare)], ' on weekends. Favourite day: ', [DAYS[s.peakWeekday] || '—'], '.']));
+  add(h('p', 'kicker rise', S.hourKicker), h('div', 'huge rise', hourLabel(s.peakHour)), chart, axis, rich('body rise', S.hourBody(s)));
 
-  // 6-9. Rankings
-  if (s.topProjects.length) add(h('p', 'kicker rise', 'Where you spent your time'), h('div', 'big rise', s.topProjects[0].name), h('p', 'body rise', 'was your main project.'), rank(s.topProjects, 'prompts', 'prompts'));
-  if (s.topLanguages.length) add(h('p', 'kicker rise', 'Your stack, according to your agents'), h('div', 'big rise', s.topLanguages[0].name + ' was your #1'), rank(s.topLanguages, 'count', 'files'));
-  if (s.topTools.length) add(h('p', 'kicker rise', 'What your agents actually did'), h('div', 'big rise', fmt(t.toolCalls) + ' tool calls'), rank(s.topTools, 'count'));
-  if (s.models.length) add(h('p', 'kicker rise', 'Your co-pilots'), h('div', 'big rise', s.models[0].name + ' carried you'), rank(s.models, 'tokens', 'tokens'));
+  // Rankings
+  if (s.topProjects.length) add(h('p', 'kicker rise', S.projKicker), h('div', 'big rise', s.topProjects[0].name), h('p', 'body rise', S.projBody), rank(s.topProjects, 'prompts', S.unitPrompts));
+  if (s.topLanguages.length) add(h('p', 'kicker rise', S.langKicker), h('div', 'big rise', S.langBig(s.topLanguages[0].name)), rank(s.topLanguages, 'count', S.unitFiles));
+  if (s.topTools.length) add(h('p', 'kicker rise', S.toolKicker), h('div', 'big rise', S.toolBig(t.toolCalls)), rank(s.topTools, 'count'));
+  if (s.models.length) add(h('p', 'kicker rise', S.modelKicker), h('div', 'big rise', S.modelBig(s.models[0].name)), rank(s.models, 'tokens', S.unitTokens));
 
-  // 10. Dedication
+  // Dedication
   const tiles = h('div', 'grid2 rise');
-  [[dur(s.longestSession.minutes), 'longest session'], [niceDate(s.busiestDay && s.busiestDay.date), 'busiest day'], [fmt(s.busiestDay ? s.busiestDay.prompts : 0), 'prompts that day'], [DAYS[s.peakWeekday] || '—', 'favourite day']]
+  [[dur(s.longestSession.minutes), S.tiles[0]], [niceDate(s.busiestDay && s.busiestDay.date), S.tiles[1]], [fmt(s.busiestDay ? s.busiestDay.prompts : 0), S.tiles[2]], [S.days[s.peakWeekday] || '—', S.tiles[3]]]
     .forEach(([a, b]) => { const tile = h('div', 'tile'); tile.append(h('b', null, a), h('span', null, b)); tiles.append(tile); });
-  add(h('p', 'kicker rise', 'Dedication'), h('div', 'huge rise', s.streak.days + (s.streak.days === 1 ? ' day' : ' days')),
-      h('div', 'big rise', s.streak.days > 1 ? 'in a row. No breaks.' : 'One day at a time.'), tiles);
+  add(h('p', 'kicker rise', S.dedKicker), h('div', 'huge rise', S.dayN(s.streak.days)), h('div', 'big rise', S.dedBig(s.streak.days)), tiles);
 
-  // 11. Prompt style
+  // Prompt style
   const pr = s.prompting;
-  add(h('p', 'kicker rise', 'How you talk to machines'),
-      h('div', 'big rise', pr.polite ? 'You said please or thanks ' + fmt(pr.polite) + ' times.' : 'You never once said please.'),
-      rich('body rise', ['You averaged ', [pr.avgWords + ' words'], ' per prompt. Your longest one was ', [fmt(pr.longestWords) + ' words'], ' long.']),
-      rich('body rise', ['You asked ', [fmt(pr.questions) + ' questions'], pr.shouty ? ' and went full CAPS LOCK ' : '', pr.shouty ? [pr.shouty + ' times'] : '', '.',
-        pr.topOpener ? ' Favourite opening word: ' : '', pr.topOpener ? ['"' + pr.topOpener + '"'] : '']));
+  add(h('p', 'kicker rise', S.styleKicker), h('div', 'big rise', S.styleBig(pr.polite)), rich('body rise', S.styleBody1(pr)), rich('body rise', S.styleBody2(pr)));
 
   // Achievements
   const ach = s.achievements || [];
@@ -310,39 +376,35 @@ function buildSlides(s) {
       b.append(h('b', null, a.unlocked ? a.emoji : '🔒'), h('strong', null, a.title), h('span', null, a.desc));
       box.append(b);
     });
-    add(h('p', 'kicker rise', 'Achievements'),
-        h('div', 'big rise', unlocked.length + ' / ' + ach.length + ' unlocked'),
-        box);
+    add(h('p', 'kicker rise', S.achKicker), h('div', 'big rise', S.achBig(unlocked.length, ach.length)), box);
   }
 
-  // 12. Persona
+  // Persona
   const traits = h('div', 'traits rise');
-  s.traits.forEach((x) => traits.append(h('span', 'pill', x.emoji + ' ' + x.title.replace(/^The /, ''))));
-  add(h('p', 'kicker rise', 'Your coding persona is'),
+  s.traits.forEach((x) => traits.append(h('span', 'pill', x.emoji + ' ' + x.title.replace(S.stripThe, ''))));
+  add(h('p', 'kicker rise', S.personaKicker),
       h('div', 'emoji', s.persona.emoji),
       h('div', 'huge rise', s.persona.title),
       h('p', 'body rise', s.persona.tagline),
       s.traits.length ? traits : null);
 
-  // 13. Card
+  // Card
   const final = add();
   final.classList.add('final');
   const canvas = h('canvas'); canvas.width = 1080; canvas.height = 1350;
-  canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'Your Vibe Wrapped share card');
+  canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', S.cardLabel);
   const btns = h('div', 'btns');
-  const share = h('button', 'wide', 'Share my card');
-  const dl = h('button', 'ghost', 'Download PNG');
-  const copy = h('button', 'ghost', 'Copy summary');
-  const replay = h('button', 'ghost wide', '↺ Replay');
+  const share = h('button', 'wide', S.share);
+  const dl = h('button', 'ghost', S.dl);
+  const copy = h('button', 'ghost', S.copy);
+  const replay = h('button', 'ghost wide', S.replay);
   btns.append(share, dl, copy, replay);
-  final.append(h('p', 'kicker', 'Your ' + yearText + ' in one card'), canvas, btns);
+  final.append(h('p', 'kicker', S.finalKicker(yearText)), canvas, btns);
   drawCard(canvas, s, cells, lvl);
 
-  const summary = 'My ' + yearText + ' Vibe Wrapped: ' + s.persona.emoji + ' ' + s.persona.title + '\n' +
-    fmt(t.prompts) + ' prompts · ' + fmt(t.tokens) + ' tokens · ' + t.activeDays + ' active days · ' + s.streak.days + '-day streak\n' +
-    'Get yours (100% local): https://' + REPO;
+  const summary = S.summary(yearText, s, t);
   const file = 'vibe-wrapped-' + s.year + '.png';
-  const download = () => { const a = document.createElement('a'); a.download = file; a.href = canvas.toDataURL('image/png'); a.click(); toast('Saved ' + file); };
+  const download = () => { const a = document.createElement('a'); a.download = file; a.href = canvas.toDataURL('image/png'); a.click(); toast(S.saved(file)); };
   dl.onclick = download;
   share.onclick = () => canvas.toBlob(async (blob) => {
     const f = new File([blob], file, { type: 'image/png' });
@@ -350,10 +412,10 @@ function buildSlides(s) {
       try { await navigator.share({ files: [f], text: summary }); } catch { /* cancelled */ }
     } else {
       download();
-      try { await navigator.clipboard.writeText(summary); toast('Card saved · caption copied'); } catch { /* ignore */ }
+      try { await navigator.clipboard.writeText(summary); toast(S.savedCopied); } catch { /* ignore */ }
     }
   }, 'image/png');
-  copy.onclick = () => navigator.clipboard.writeText(summary).then(() => toast('Copied!'), () => toast('Copy failed'));
+  copy.onclick = () => navigator.clipboard.writeText(summary).then(() => toast(S.copied), () => toast(S.copyFail));
   replay.onclick = () => go(0);
   return slides;
 }
@@ -378,15 +440,15 @@ function drawCard(cv, s, cells, lvl) {
   const M = 72;
   ctx.fillStyle = '#fff'; ctx.font = font(900, 30); ctx.fillText('✦', M, 108);
   ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.font = font(800, 26); ctx.fillText('VIBE WRAPPED', M + 40, 106);
-  ctx.textAlign = 'right'; ctx.fillText(s.year === 'all' ? 'ALL TIME' : String(s.year), W - M, 106); ctx.textAlign = 'left';
+  ctx.textAlign = 'right'; ctx.fillText(s.year === 'all' ? S.allTime.toUpperCase() : String(s.year), W - M, 106); ctx.textAlign = 'left';
 
   ctx.font = '112px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; ctx.fillText(s.persona.emoji, M - 6, 262);
-  ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.font = font(800, 24); ctx.fillText('MY CODING PERSONA', M, 312);
+  ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.font = font(800, 24); ctx.fillText(S.cardPersona, M, 312);
   ctx.fillStyle = '#fff'; ctx.font = font(900, 82); ctx.fillText(s.persona.title, M, 395, W - 2 * M);
   ctx.fillStyle = 'rgba(255,255,255,.82)'; ctx.font = font(600, 30);
   wrap(ctx, s.persona.tagline, M, 448, W - 2 * M, 40, 2);
 
-  const stats = [[fmt(t.prompts), 'prompts'], [fmt(t.tokens), 'tokens'], [String(t.activeDays), 'active days'], [fmt(t.hours) + 'h', 'with agents'], [s.streak.days + 'd', 'longest streak'], [fmt(t.linesWritten), 'lines by AI']];
+  const stats = [fmt(t.prompts), fmt(t.tokens), String(t.activeDays), fmt(t.hours) + ' h', s.streak.days + (LANG === 'fr' ? ' j' : 'd'), fmt(t.linesWritten)].map((v, i) => [v, S.cardStats[i]]);
   const cw = (W - 2 * M - 24) / 2;
   stats.forEach(([v, l], i) => {
     const x = M + (i % 2) * (cw + 24), y = 540 + Math.floor(i / 2) * 150;
@@ -409,8 +471,8 @@ function drawCard(cv, s, cells, lvl) {
   ctx.fillStyle = '#fff'; ctx.font = font(800, 27);
   const lang = s.topLanguages.slice(0, 3).map((x) => x.name).join(' · ') || '—';
   const model = (s.models[0] && s.models[0].name) || '—';
-  ctx.fillText('Stack  ' + lang, M, ly, W - 2 * M);
-  ctx.fillText('Model  ' + model + '   ·   Peak  ' + hourLabel(s.peakHour), M, ly + 42, W - 2 * M);
+  ctx.fillText(S.cardStack + lang, M, ly, W - 2 * M);
+  ctx.fillText(S.cardModel + model + '   ·   ' + S.cardPeak + hourLabel(s.peakHour), M, ly + 42, W - 2 * M);
 
   ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fillRect(M, H - 118, W - 2 * M, 2);
   ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.font = font(800, 26); ctx.fillText(CMD, M, H - 66);
@@ -459,9 +521,10 @@ function go(i) {
 }
 
 function init() {
-  document.getElementById('yearTag').textContent = DATA.year === 'all' ? 'All time' : DATA.year;
-  document.title = 'Vibe Wrapped ' + (DATA.year === 'all' ? '· All time' : DATA.year);
-  document.getElementById('hint').textContent = touch ? 'tap to continue · hold to pause' : '← → to navigate · hold to pause';
+  document.getElementById('yearTag').textContent = DATA.year === 'all' ? S.allTime : DATA.year;
+  document.documentElement.lang = LANG;
+  document.title = 'Vibe Wrapped ' + (DATA.year === 'all' ? '· ' + S.allTime : DATA.year);
+  document.getElementById('hint').textContent = touch ? S.hintTouch : S.hintKeys;
   slides = buildSlides(DATA);
   const host = document.getElementById('slides');
   const bars = document.getElementById('bars');
@@ -469,7 +532,7 @@ function init() {
   slides.forEach((sl, k) => {
     const bg = h('div', 'bg'); bg.append(h('b'), h('b'), h('b')); sl.prepend(bg);
     host.append(sl);
-    const b = h('span'); b.append(h('i')); b.setAttribute('role', 'tab'); b.setAttribute('aria-label', 'Slide ' + (k + 1)); b.tabIndex = 0;
+    const b = h('span'); b.append(h('i')); b.setAttribute('role', 'tab'); b.setAttribute('aria-label', S.slide + (k + 1)); b.tabIndex = 0;
     b.onclick = () => go(k); b.onkeydown = (e) => { if (e.key === 'Enter') go(k); };
     bars.append(b);
   });

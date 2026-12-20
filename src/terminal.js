@@ -32,39 +32,69 @@ function list(title, items, key) {
   ];
 }
 
+const T = {
+  en: {
+    title: (y) => `✦ VIBE WRAPPED ${y === 'all' ? '· ALL TIME' : y} ✦`, sub: 'your year with AI coding agents',
+    l1: (t, b, y) => `${b(t.prompts)} prompts   ${b(t.tokens)} tokens   ${b(t.activeDays, true)} active days   ${b(t.hours)} hours`,
+    l2: (t, b) => `${b(t.sessions)} sessions   ${b(t.toolCalls)} tool calls   ${b(t.linesWritten)} lines written by AI   ${b(t.filesEdited)} files touched`,
+    when: 'When you vibe', peak: 'peak hour', fav: 'favourite day', night: 'after midnight', weekend: 'on weekends',
+    streak: 'longest streak', days: 'days', session: 'longest session',
+    projects: 'Top projects', languages: 'Top languages', tools: 'Top tools', models: 'Models',
+    how: 'How you prompt', words: 'words per prompt on average', longest: 'longest', wordsUnit: 'words',
+    polite: (n, q, c) => `said please/thanks ${n} times · asked ${q} questions · CAPS-LOCK RAGE ×${c}`,
+    ach: 'Achievements', none: 'none yet', persona: 'Your persona:', also: 'also:', weekdays: WEEKDAYS,
+  },
+  fr: {
+    title: (y) => `✦ VIBE WRAPPED ${y === 'all' ? '· DEPUIS TOUJOURS' : y} ✦`, sub: 'ton année avec les agents de code IA',
+    l1: (t, b) => `${b(t.prompts)} prompts   ${b(t.tokens)} tokens   ${b(t.activeDays, true)} jours actifs   ${b(t.hours)} heures`,
+    l2: (t, b) => `${b(t.sessions)} sessions   ${b(t.toolCalls)} appels d'outils   ${b(t.linesWritten)} lignes écrites par l'IA   ${b(t.filesEdited)} fichiers modifiés`,
+    when: 'Quand tu codes', peak: 'heure de pointe', fav: 'jour préféré', night: 'après minuit', weekend: 'le week-end',
+    streak: 'plus longue série', days: 'jours', session: 'plus longue session',
+    projects: 'Projets', languages: 'Langages', tools: 'Outils', models: 'Modèles',
+    how: 'Ta façon de prompter', words: 'mots par prompt en moyenne', longest: 'le plus long', wordsUnit: 'mots',
+    polite: (n, q, c) => `${n} merci/s'il te plaît · ${q} questions · ${c} prompts EN MAJUSCULES`,
+    ach: 'Succès', none: 'aucun pour l\'instant', persona: 'Ton profil :', also: 'aussi :',
+    weekdays: ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'],
+  },
+};
+
 export function renderTerminal(s) {
   const t = s.totals;
+  const x = T[s.lang] || T.en;
+  const fr = x === T.fr;
+  const hour = (h) => (h == null ? '—' : fr ? `${h} h` : hourLabel(h));
+  const b = (n, raw) => bold(yellow(raw ? n : compact(n)));
   const L = [];
   L.push('');
-  L.push(pink(bold(`  ✦ VIBE WRAPPED ${s.year === 'all' ? '· ALL TIME' : s.year} ✦`)));
-  L.push(dim('  your year with AI coding agents'));
+  L.push(pink(bold(`  ${x.title(s.year)}`)));
+  L.push(dim(`  ${x.sub}`));
   L.push('');
-  L.push(`  ${bold(yellow(compact(t.prompts)))} prompts   ${bold(yellow(compact(t.tokens)))} tokens   ${bold(yellow(t.activeDays))} active days   ${bold(yellow(compact(t.hours)))} hours`);
-  L.push(`  ${bold(compact(t.sessions))} sessions   ${bold(compact(t.toolCalls))} tool calls   ${bold(compact(t.linesWritten))} lines written by AI   ${bold(compact(t.filesEdited))} files touched`);
+  L.push(`  ${x.l1(t, b)}`);
+  L.push(`  ${x.l2(t, (n) => bold(compact(n)))}`);
   L.push('');
-  L.push(bold('When you vibe'));
+  L.push(bold(x.when));
   L.push(`  ${cyan(spark(s.hours))}  ${dim('00h → 23h')}`);
-  L.push(`  peak hour ${bold(hourLabel(s.peakHour))} · favourite day ${bold(WEEKDAYS[s.peakWeekday] || '—')} · ${bold(pct(s.nightShare))} after midnight · ${bold(pct(s.weekendShare))} on weekends`);
-  L.push(`  longest streak ${bold(green(s.streak.days + ' days'))} · longest session ${bold(duration(s.longestSession.minutes))}`);
-  L.push(...list('Top projects', s.topProjects, 'prompts'));
-  L.push(...list('Top languages', s.topLanguages, 'count'));
-  L.push(...list('Top tools', s.topTools, 'count'));
-  L.push(...list('Models', s.models, 'tokens'));
+  L.push(`  ${x.peak} ${bold(hour(s.peakHour))} · ${x.fav} ${bold(x.weekdays[s.peakWeekday] || '—')} · ${bold(pct(s.nightShare))} ${x.night} · ${bold(pct(s.weekendShare))} ${x.weekend}`);
+  L.push(`  ${x.streak} ${bold(green(s.streak.days + ' ' + x.days))} · ${x.session} ${bold(duration(s.longestSession.minutes))}`);
+  L.push(...list(x.projects, s.topProjects, 'prompts'));
+  L.push(...list(x.languages, s.topLanguages, 'count'));
+  L.push(...list(x.tools, s.topTools, 'count'));
+  L.push(...list(x.models, s.models, 'tokens'));
   L.push('');
-  L.push(bold('How you prompt'));
-  L.push(`  ${bold(s.prompting.avgWords)} words per prompt on average · longest: ${bold(compact(s.prompting.longestWords))} words`);
-  L.push(`  said please/thanks ${bold(s.prompting.polite)} times · asked ${bold(s.prompting.questions)} questions · CAPS-LOCK RAGE ×${bold(s.prompting.shouty)}`);
+  L.push(bold(x.how));
+  L.push(`  ${bold(s.prompting.avgWords)} ${x.words} · ${x.longest}: ${bold(compact(s.prompting.longestWords))} ${x.wordsUnit}`);
+  L.push(`  ${x.polite(bold(s.prompting.polite), bold(s.prompting.questions), bold(s.prompting.shouty))}`);
   const ach = s.achievements || [];
   const got = ach.filter((a) => a.unlocked);
   if (ach.length) {
     L.push('');
-    L.push(`${bold('Achievements')} ${dim(`${got.length}/${ach.length}`)}`);
-    L.push(`  ${got.map((a) => `${a.emoji} ${a.title}`).join(dim(' · ')) || dim('none yet')}`);
+    L.push(`${bold(x.ach)} ${dim(`${got.length}/${ach.length}`)}`);
+    L.push(`  ${got.map((a) => `${a.emoji} ${a.title}`).join(dim(' · ')) || dim(x.none)}`);
   }
   L.push('');
-  L.push(`  ${pink('Your persona:')} ${bold(`${s.persona.emoji} ${s.persona.title}`)}`);
+  L.push(`  ${pink(x.persona)} ${bold(`${s.persona.emoji} ${s.persona.title}`)}`);
   L.push(`  ${dim(s.persona.tagline)}`);
-  if (s.traits.length) L.push(`  ${dim('also:')} ${s.traits.map((x) => `${x.emoji} ${x.title}`).join(dim(' · '))}`);
+  if (s.traits.length) L.push(`  ${dim(x.also)} ${s.traits.map((y) => `${y.emoji} ${y.title}`).join(dim(' · '))}`);
   L.push('');
   return L.join('\n');
 }

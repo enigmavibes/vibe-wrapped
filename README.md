@@ -32,10 +32,12 @@ Tap through it, then hit **Share my card**.
 > No logs yet, or just curious? `npx vibe-wrapped --demo`
 >
 > Want the latest `main`? `npx github:enigmavibes/vibe-wrapped`
+>
+> 🇫🇷 En français : `npx vibe-wrapped --lang fr`
 
 ### The story
 
-- **13 animated slides**: from your totals to a GitHub-style heatmap of your year, your golden hour, your top projects, languages, tools and models.
+- **14 animated slides**: from your totals to a GitHub-style heatmap of your year, your golden hour, your top projects, languages, tools and models.
 - **Stories-style controls**: tap or <kbd>→</kbd> to advance, <kbd>←</kbd> to go back, **hold** (or <kbd>P</kbd>) to pause, click a progress bar to jump.
 - **A share card** (1080×1350 PNG) drawn on the spot. On mobile, *Share my card* opens your phone's share sheet.
 - **A single HTML file** with no external requests, so it works offline and you can keep it forever.
@@ -54,6 +56,7 @@ Tap through it, then hit **Share my card**.
 | 🗓️ **Your year** | A day-by-day heatmap and your biggest month |
 | 📅 **Streaks** | Longest daily streak, busiest day, longest session |
 | 🎩 **Prompt style** | Words per prompt, how often you said *please*, CAPS-LOCK RAGE count |
+| 🏆 **Achievements** | 17 badges to unlock, from a 7-day streak to a billion tokens |
 | ✨ **Your persona** | One of 12 coding archetypes, plus your secondary traits |
 
 ### The personas
@@ -96,6 +99,7 @@ This was built for people who paste API keys into their prompts by accident.
 --source <list>      claude,codex (default: every source found)
 --out <file>         Where to write the story page
 --hide-projects      Replace project names with "secret project #n"
+--lang <en|fr>       Story language (defaults to French on a French system)
 --no-open            Don't open the browser
 --no-html            Terminal summary only
 --json               Raw stats as JSON, for your own dashboards

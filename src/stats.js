@@ -62,7 +62,7 @@ function longestStreak(days) {
  * Aggregate normalized events into a JSON-serializable report.
  * Prompt text is analysed in memory only; it never appears in the result.
  */
-export async function computeStats(eventIter, { year = new Date().getFullYear(), all = false, hideProjects = false } = {}) {
+export async function computeStats(eventIter, { year = new Date().getFullYear(), all = false, hideProjects = false, lang = 'en' } = {}) {
   const hours = Array(24).fill(0);
   const weekdays = Array(7).fill(0); // Monday first
   const months = Array(12).fill(0);
@@ -177,16 +177,17 @@ export async function computeStats(eventIter, { year = new Date().getFullYear(),
     streak: streak.days,
     activeDays: days.size,
     toolShare: { agent: share('Agent'), shell: share('Bash'), read: share('Read', 'Grep', 'Glob', 'LS') },
-  });
+  }, lang);
 
   let topProjects = topN(projects, 5, 'prompts');
   if (hideProjects) {
-    topProjects = topProjects.map((x, i) => ({ ...x, name: `secret project #${i + 1}` }));
+    topProjects = topProjects.map((x, i) => ({ ...x, name: lang === 'fr' ? `projet secret n° ${i + 1}` : `secret project #${i + 1}` }));
     longest.project = null;
   }
 
   return {
     year: all ? 'all' : year,
+    lang,
     availableYears: [...years].sort(),
     generatedAt: new Date().toISOString(),
     sources: [...sources.entries()].map(([id, events]) => ({ id, events })),
@@ -251,6 +252,6 @@ export async function computeStats(eventIter, { year = new Date().getFullYear(),
       polite: p.polite,
       shouty: p.shouty,
       sources: sources.size,
-    }),
+    }, lang),
   };
 }
