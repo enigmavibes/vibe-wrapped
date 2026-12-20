@@ -1,7 +1,7 @@
 {
   "name": "@enigmavibes/vibe-wrapped",
-  "version": "0.2.0",
-  "description": "Spotify Wrapped for your AI coding agents. Turns your local Claude Code & Codex logs into a shareable year-in-review. 100% offline, zero dependencies.",
+  "version": "0.2.1",
+  "description": "Spotify Wrapped for your AI coding agents: turn your local Claude Code & Codex history into an animated year-in-review and a shareable card. 100% offline, zero dependencies.",
   "type": "module",
   "bin": {
     "vibe-wrapped": "bin/cli.js"
@@ -19,24 +19,34 @@
     "node": ">=18"
   },
   "keywords": [
-    "claude-code",
-    "codex",
-    "wrapped",
     "ai",
-    "vibe-coding",
+    "claude",
+    "claude-code",
     "cli",
-    "year-in-review",
-    "llm",
+    "codex",
+    "developer-experience",
     "developer-tools",
-    "stats"
+    "llm",
+    "offline",
+    "openai-codex",
+    "privacy",
+    "stats",
+    "terminal",
+    "vibe-coding",
+    "visualization",
+    "wrapped",
+    "year-in-review"
   ],
-  "author": "enigmavibes",
+  "author": {
+    "name": "enigma",
+    "url": "https://github.com/enigmavibes"
+  },
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/enigmavibes/vibe-wrapped.git"
   },
-  "homepage": "https://github.com/enigmavibes/vibe-wrapped#readme",
+  "homepage": "https://enigmavibes.github.io/vibe-wrapped/",
   "bugs": {
     "url": "https://github.com/enigmavibes/vibe-wrapped/issues"
   },

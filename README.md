@@ -12,11 +12,11 @@ plus a shareable card. One command, zero dependencies, **100% offline**.
 ![node](https://img.shields.io/badge/node-%E2%89%A518-3c873a)
 ![dependencies](https://img.shields.io/badge/dependencies-0-ff2e93)
 ![privacy](https://img.shields.io/badge/data-never%20leaves%20your%20machine-7b2fff)
-[![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![license](https://img.shields.io/badge/license-MIT-blue)](https://github.com/enigmavibes/vibe-wrapped/blob/main/LICENSE)
 
 **[🌐 Website](https://enigmavibes.github.io/vibe-wrapped/) · [▶ Live demo](https://enigmavibes.github.io/vibe-wrapped/demo/)**
 
-<img src="assets/preview.png" alt="vibe-wrapped story slides and share card" width="100%">
+<img src="https://raw.githubusercontent.com/enigmavibes/vibe-wrapped/main/assets/preview.png" alt="vibe-wrapped story slides and share card" width="100%">
 
 </div>
 
@@ -61,7 +61,7 @@ Tap through it, then hit **Share my card**.
 
 ### The personas
 
-<img src="assets/card.png" alt="share card" width="300" align="right">
+<img src="https://raw.githubusercontent.com/enigmavibes/vibe-wrapped/main/assets/card.png" alt="share card" width="300" align="right">
 
 | | Persona | You get it when… |
 |---|---|---|
@@ -87,8 +87,8 @@ Which one are you? Post your card and tag it **#VibeWrapped**.
 This was built for people who paste API keys into their prompts by accident.
 
 - **Nothing is uploaded.** No network calls, no telemetry, no account. You can run it offline.
-- **Your prompts never leave memory.** They're only used to count words and spot a "please". The report (and the HTML page) contains numbers, never prompt text. [There's a test for that.](test/stats.test.js)
-- **Zero dependencies**, so there's no supply chain to trust. Read the ~1,200 lines in [`src/`](src) yourself.
+- **Your prompts never leave memory.** They're only used to count words and spot a "please". The report (and the HTML page) contains numbers, never prompt text. [There's a test for that.](https://github.com/enigmavibes/vibe-wrapped/blob/main/test/stats.test.js)
+- **Zero dependencies**, so there's no supply chain to trust. Read the ~1,200 lines in [`src/`](https://github.com/enigmavibes/vibe-wrapped/tree/main/src) yourself.
 - Want to share without exposing client names? Use `--hide-projects`.
 
 ## Options
@@ -112,9 +112,9 @@ This was built for people who paste API keys into their prompts by accident.
 |---|---|---|
 | Claude Code | `~/.claude/projects` (or `$CLAUDE_CONFIG_DIR`) | ✅ |
 | OpenAI Codex CLI | `~/.codex/sessions` (or `$CODEX_HOME`) | ✅ |
-| Cursor, Gemini CLI, Aider, Copilot… | | 🙋 [help wanted](CONTRIBUTING.md) |
+| Cursor, Gemini CLI, Aider, Copilot… | | 🙋 [help wanted](https://github.com/enigmavibes/vibe-wrapped/blob/main/CONTRIBUTING.md) |
 
-Adding an agent means writing one file that turns its logs into a few event types. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Adding an agent means writing one file that turns its logs into a few event types. See [CONTRIBUTING.md](https://github.com/enigmavibes/vibe-wrapped/blob/main/CONTRIBUTING.md).
 
 ## How it works
 
@@ -137,10 +137,10 @@ Token usage is deduplicated per API response, resumed sessions aren't double-cou
 
 ## Contributing
 
-Issues and PRs are welcome, especially **new agent sources**, **new personas** and **slide ideas**. Start with [CONTRIBUTING.md](CONTRIBUTING.md).
+Issues and PRs are welcome, especially **new agent sources**, **new personas** and **slide ideas**. Start with [CONTRIBUTING.md](https://github.com/enigmavibes/vibe-wrapped/blob/main/CONTRIBUTING.md).
 
 If this made you smile, a ⭐ helps other people find it.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/enigmavibes/vibe-wrapped/blob/main/LICENSE)

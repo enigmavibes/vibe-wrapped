@@ -21,14 +21,14 @@ function bar(value, max, width = 18) {
   return '█'.repeat(n) + dim('░'.repeat(width - n));
 }
 
-function list(title, items, key) {
+function list(title, items, key, lang) {
   if (!items.length) return [];
   const max = items[0][key];
   const w = Math.max(...items.map((x) => x.name.length));
   return [
     '',
     bold(title),
-    ...items.map((x, i) => `  ${dim(String(i + 1) + '.')} ${x.name.padEnd(w)}  ${cyan(bar(x[key], max))} ${dim(compact(x[key]))}`),
+    ...items.map((x, i) => `  ${dim(String(i + 1) + '.')} ${x.name.padEnd(w)}  ${cyan(bar(x[key], max))} ${dim(compact(x[key], lang))}`),
   ];
 }
 
@@ -63,26 +63,27 @@ export function renderTerminal(s) {
   const x = T[s.lang] || T.en;
   const fr = x === T.fr;
   const hour = (h) => (h == null ? '—' : fr ? `${h} h` : hourLabel(h));
-  const b = (n, raw) => bold(yellow(raw ? n : compact(n)));
+  const n = (v) => compact(v, s.lang);
+  const b = (v, raw) => bold(yellow(raw ? v : n(v)));
   const L = [];
   L.push('');
   L.push(pink(bold(`  ${x.title(s.year)}`)));
   L.push(dim(`  ${x.sub}`));
   L.push('');
   L.push(`  ${x.l1(t, b)}`);
-  L.push(`  ${x.l2(t, (n) => bold(compact(n)))}`);
+  L.push(`  ${x.l2(t, (v) => bold(n(v)))}`);
   L.push('');
   L.push(bold(x.when));
   L.push(`  ${cyan(spark(s.hours))}  ${dim('00h → 23h')}`);
-  L.push(`  ${x.peak} ${bold(hour(s.peakHour))} · ${x.fav} ${bold(x.weekdays[s.peakWeekday] || '—')} · ${bold(pct(s.nightShare))} ${x.night} · ${bold(pct(s.weekendShare))} ${x.weekend}`);
-  L.push(`  ${x.streak} ${bold(green(s.streak.days + ' ' + x.days))} · ${x.session} ${bold(duration(s.longestSession.minutes))}`);
-  L.push(...list(x.projects, s.topProjects, 'prompts'));
-  L.push(...list(x.languages, s.topLanguages, 'count'));
-  L.push(...list(x.tools, s.topTools, 'count'));
-  L.push(...list(x.models, s.models, 'tokens'));
+  L.push(`  ${x.peak} ${bold(hour(s.peakHour))} · ${x.fav} ${bold(x.weekdays[s.peakWeekday] || '—')} · ${bold(pct(s.nightShare, s.lang))} ${x.night} · ${bold(pct(s.weekendShare, s.lang))} ${x.weekend}`);
+  L.push(`  ${x.streak} ${bold(green(s.streak.days + ' ' + x.days))} · ${x.session} ${bold(duration(s.longestSession.minutes, s.lang))}`);
+  L.push(...list(x.projects, s.topProjects, 'prompts', s.lang));
+  L.push(...list(x.languages, s.topLanguages, 'count', s.lang));
+  L.push(...list(x.tools, s.topTools, 'count', s.lang));
+  L.push(...list(x.models, s.models, 'tokens', s.lang));
   L.push('');
   L.push(bold(x.how));
-  L.push(`  ${bold(s.prompting.avgWords)} ${x.words} · ${x.longest}: ${bold(compact(s.prompting.longestWords))} ${x.wordsUnit}`);
+  L.push(`  ${bold(s.lang === 'fr' ? String(s.prompting.avgWords).replace('.', ',') : s.prompting.avgWords)} ${x.words} · ${x.longest}${s.lang === 'fr' ? ' ' : ''}: ${bold(n(s.prompting.longestWords))} ${x.wordsUnit}`);
   L.push(`  ${x.polite(bold(s.prompting.polite), bold(s.prompting.questions), bold(s.prompting.shouty))}`);
   const ach = s.achievements || [];
   const got = ach.filter((a) => a.unlocked);

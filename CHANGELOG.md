@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - 2026-12-20
+
+### Fixed
+- French terminal summary now uses French number, percent and duration formats (`5 030`, `1,7 Md`, `13 %`, `1 h 35`).
+- CLI status messages are translated with `--lang fr`.
+- README images and links now work on the npm package page.
+
 ## [0.2.0] - 2026-12-20
 
 ### Changed
@@ -24,5 +31,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - 12 coding personas with secondary traits.
 - `--year`, `--all`, `--source`, `--out`, `--hide-projects`, `--json`, `--demo`, `--no-open`, `--no-html`.
 
+[0.2.1]: https://github.com/enigmavibes/vibe-wrapped/releases/tag/v0.2.1
 [0.2.0]: https://github.com/enigmavibes/vibe-wrapped/releases/tag/v0.2.0
 [0.1.0]: https://github.com/enigmavibes/vibe-wrapped/releases/tag/v0.1.0

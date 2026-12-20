@@ -80,3 +80,12 @@ test('French localization of persona and achievements', async () => {
   assert.match(s.persona.title, /^(Le |La |L')/);
   assert.equal(s.achievements.find((a) => a.id === 'on-fire').title, 'En feu');
 });
+
+test('number formats follow the language', async () => {
+  const { compact, pct, duration } = await import('../src/format.js');
+  assert.equal(compact(1_700_000_000, 'en'), '1.7B');
+  assert.equal(compact(1_700_000_000, 'fr'), '1,7 Md');
+  assert.equal(compact(5030, 'fr'), '5 030');
+  assert.equal(pct(0.13, 'fr'), '13 %');
+  assert.equal(duration(95, 'fr'), '1 h 35');
+});
