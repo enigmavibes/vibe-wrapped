@@ -29,6 +29,7 @@ const HELP = `
     --no-html            Terminal summary only
     --json               Print raw stats as JSON (no prompt text, ever)
     --hide-projects      Replace project names with "secret project #n"
+    --lang <en|fr>       Language of the story and summary (default: en, or fr if your system is French)
     --demo               Use generated demo data (try it without any logs)
     -v, --version        Print version
     -h, --help           Show this help
@@ -59,6 +60,7 @@ async function main() {
       'no-html': { type: 'boolean', default: false },
       json: { type: 'boolean', default: false },
       'hide-projects': { type: 'boolean', default: false },
+      lang: { type: 'string' },
       demo: { type: 'boolean', default: false },
       version: { type: 'boolean', short: 'v', default: false },
       help: { type: 'boolean', short: 'h', default: false },
@@ -72,6 +74,10 @@ async function main() {
   const year = o.year ? Number(o.year) : new Date().getFullYear();
   if (!Number.isInteger(year) || year < 2000 || year > 3000) throw new Error(`Invalid --year: ${o.year}`);
 
+  const sysLang = (process.env.LC_ALL || process.env.LANG || Intl.DateTimeFormat().resolvedOptions().locale || '').toLowerCase();
+  const lang = (o.lang || (sysLang.startsWith('fr') ? 'fr' : 'en')).toLowerCase();
+  if (!['en', 'fr'].includes(lang)) throw new Error(`Unsupported --lang "${o.lang}". Available: en, fr`);
+
   let iter;
   if (o.demo) iter = demoEvents(year);
   else {
@@ -81,7 +87,7 @@ async function main() {
   }
 
   if (!o.json) process.stderr.write('  reading your agent logs locally…\r');
-  const stats = await computeStats(iter, { year, all: o.all, hideProjects: o['hide-projects'] });
+  const stats = await computeStats(iter, { year, all: o.all, hideProjects: o['hide-projects'], lang });
   if (!o.json) process.stderr.write(process.stderr.isTTY ? '\r\x1b[K' : '\n');
   if (o.demo) stats.demo = true;
 

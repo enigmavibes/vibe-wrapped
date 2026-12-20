@@ -73,3 +73,10 @@ test('achievements unlock from stats', async () => {
   assert.ok(!got.has('unstoppable'));
   assert.ok(s.achievements.length >= 15);
 });
+
+test('French localization of persona and achievements', async () => {
+  const s = await computeStats(from([{ source: 'claude', kind: 'prompt', ts: at(2026, 2, 2, 2), session: 'a', project: 'p', text: 'hi' }]), { year: 2026, lang: 'fr' });
+  assert.equal(s.lang, 'fr');
+  assert.match(s.persona.title, /^(Le |La |L')/);
+  assert.equal(s.achievements.find((a) => a.id === 'on-fire').title, 'En feu');
+});
