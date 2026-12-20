@@ -7,7 +7,7 @@
 Turn your local **Claude Code** and **Codex** history into an animated year-in-review story,<br>
 plus a shareable card. One command, zero dependencies, **100% offline**.
 
-[![npm](https://img.shields.io/npm/v/vibe-wrapped?color=ff2e93)](https://www.npmjs.com/package/vibe-wrapped)
+[![npm](https://img.shields.io/npm/v/@enigmavibes/vibe-wrapped?color=ff2e93)](https://www.npmjs.com/package/@enigmavibes/vibe-wrapped)
 [![CI](https://github.com/enigmavibes/vibe-wrapped/actions/workflows/ci.yml/badge.svg)](https://github.com/enigmavibes/vibe-wrapped/actions/workflows/ci.yml)
 ![node](https://img.shields.io/badge/node-%E2%89%A518-3c873a)
 ![dependencies](https://img.shields.io/badge/dependencies-0-ff2e93)
@@ -23,17 +23,17 @@ plus a shareable card. One command, zero dependencies, **100% offline**.
 ## Get your Wrapped
 
 ```bash
-npx vibe-wrapped
+npx @enigmavibes/vibe-wrapped
 ```
 
 That's it. It reads your local agent logs, prints a summary in your terminal and opens your story in the browser.
 Tap through it, then hit **Share my card**.
 
-> No logs yet, or just curious? `npx vibe-wrapped --demo`
+> No logs yet, or just curious? `npx @enigmavibes/vibe-wrapped --demo`
 >
 > Want the latest `main`? `npx github:enigmavibes/vibe-wrapped`
 >
-> 🇫🇷 En français : `npx vibe-wrapped --lang fr`
+> 🇫🇷 En français : `npx @enigmavibes/vibe-wrapped --lang fr`
 
 ### The story
 

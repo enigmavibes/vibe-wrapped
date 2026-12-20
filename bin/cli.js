@@ -18,7 +18,7 @@ const HELP = `
   Spotify Wrapped for your AI coding agents. 100% local.
 
   Usage
-    npx vibe-wrapped [options]
+    npx @enigmavibes/vibe-wrapped [options]
 
   Options
     --year <yyyy>        Year to wrap (default: current year)
