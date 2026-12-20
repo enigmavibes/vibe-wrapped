@@ -30,14 +30,14 @@
     "developer-tools",
     "stats"
   ],
-  "author": "enn102567",
+  "author": "enigmavibes",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/enn102567/vibe-wrapped.git"
+    "url": "git+https://github.com/enigmavibes/vibe-wrapped.git"
   },
-  "homepage": "https://github.com/enn102567/vibe-wrapped#readme",
+  "homepage": "https://github.com/enigmavibes/vibe-wrapped#readme",
   "bugs": {
-    "url": "https://github.com/enn102567/vibe-wrapped/issues"
+    "url": "https://github.com/enigmavibes/vibe-wrapped/issues"
   }
 }

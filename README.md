@@ -7,13 +7,13 @@
 Turn your local **Claude Code** and **Codex** history into an animated year-in-review story,<br>
 plus a shareable card. One command, zero dependencies, **100% offline**.
 
-[![CI](https://github.com/enn102567/vibe-wrapped/actions/workflows/ci.yml/badge.svg)](https://github.com/enn102567/vibe-wrapped/actions/workflows/ci.yml)
+[![CI](https://github.com/enigmavibes/vibe-wrapped/actions/workflows/ci.yml/badge.svg)](https://github.com/enigmavibes/vibe-wrapped/actions/workflows/ci.yml)
 ![node](https://img.shields.io/badge/node-%E2%89%A518-3c873a)
 ![dependencies](https://img.shields.io/badge/dependencies-0-ff2e93)
 ![privacy](https://img.shields.io/badge/data-never%20leaves%20your%20machine-7b2fff)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**[▶ See the live demo](https://enn102567.github.io/vibe-wrapped/)**
+**[▶ See the live demo](https://enigmavibes.github.io/vibe-wrapped/)**
 
 <img src="assets/preview.png" alt="vibe-wrapped story slides and share card" width="100%">
 
@@ -22,13 +22,13 @@ plus a shareable card. One command, zero dependencies, **100% offline**.
 ## Get your Wrapped
 
 ```bash
-npx github:enn102567/vibe-wrapped
+npx github:enigmavibes/vibe-wrapped
 ```
 
 That's it. It reads your local agent logs, prints a summary in your terminal and opens your story in the browser.
 Tap through it, then hit **Download card** and post it.
 
-> No logs yet, or just curious? `npx github:enn102567/vibe-wrapped --demo`
+> No logs yet, or just curious? `npx github:enigmavibes/vibe-wrapped --demo`
 
 ## What's inside your Wrapped
 

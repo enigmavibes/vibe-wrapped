@@ -3,7 +3,7 @@
 Thanks for wanting to help! The project is intentionally small and has **zero dependencies**. Please keep it that way.
 
 ```bash
-git clone https://github.com/enn102567/vibe-wrapped
+git clone https://github.com/enigmavibes/vibe-wrapped
 cd vibe-wrapped
 npm test
 node bin/cli.js --demo     # try it with fake data
