@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vibe Wrapped</title>
+<style>
+  :root { --fg: #fff; --muted: rgba(255,255,255,.66); --bg: #07060d; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--fg); overflow: hidden;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  .stage { position: fixed; inset: 0; display: grid; place-items: center; }
+  .story { position: relative; width: min(100vw, calc(100vh * 9 / 16)); height: min(100vh, calc(100vw * 16 / 9)); overflow: hidden;
+    border-radius: clamp(0px, (100vw - 500px) * 999, 22px); background: #110f1c; box-shadow: 0 30px 120px rgba(0,0,0,.6); user-select: none; }
+  .bars { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; gap: 5px; z-index: 5; }
+  .bars span { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.25); overflow: hidden; }
+  .bars span i { display: block; height: 100%; width: 0; background: #fff; }
+  .bars span.done i { width: 100%; }
+  .bars span.active i { animation: fill var(--dur, 7s) linear forwards; }
+  .paused .bars span.active i { animation-play-state: paused; }
+  @keyframes fill { to { width: 100%; } }
+  .brand { position: absolute; top: 28px; left: 20px; right: 20px; z-index: 5; display: flex; justify-content: space-between; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .slide { position: absolute; inset: 0; padding: 86px 30px 70px; display: flex; flex-direction: column; justify-content: center; gap: 18px; isolation: isolate; overflow: hidden; text-shadow: 0 2px 22px rgba(0,0,0,.35); opacity: 0; pointer-events: none; transition: opacity .5s ease; }
+  .slide.on { opacity: 1; pointer-events: auto; }
+  .bg { position: absolute; inset: -30%; z-index: -1; filter: blur(60px) saturate(140%) brightness(.82); opacity: .9; }
+  .bg b { position: absolute; width: 60%; height: 45%; border-radius: 50%; animation: drift 14s ease-in-out infinite alternate; }
+  .bg b:nth-child(1) { left: 5%; top: 10%; }
+  .bg b:nth-child(2) { right: 0; top: 35%; animation-duration: 18s; }
+  .bg b:nth-child(3) { left: 25%; bottom: 0; animation-duration: 11s; }
+  @keyframes drift { from { transform: translate(0,0) scale(1); } to { transform: translate(12%, -10%) scale(1.25); } }
+  .kicker { font-size: 15px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .huge { font-size: clamp(56px, 17vw, 104px); font-weight: 900; line-height: .92; letter-spacing: -.04em; }
+  .big { font-size: clamp(30px, 8.5vw, 46px); font-weight: 850; line-height: 1.05; letter-spacing: -.02em; }
+  .body { font-size: 18px; line-height: 1.45; color: rgba(255,255,255,.85); }
+  .body strong { color: #fff; }
+  .rise { opacity: 0; transform: translateY(22px); }
+  .slide.on .rise { animation: rise .7s cubic-bezier(.2,.8,.2,1) forwards; }
+  .slide.on .rise:nth-child(2) { animation-delay: .25s; } .slide.on .rise:nth-child(3) { animation-delay: .55s; }
+  .slide.on .rise:nth-child(4) { animation-delay: .85s; } .slide.on .rise:nth-child(5) { animation-delay: 1.15s; } .slide.on .rise:nth-child(6) { animation-delay: 1.45s; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  .rank { display: flex; flex-direction: column; gap: 12px; }
+  .rank div { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; font-size: 21px; font-weight: 750; }
+  .rank div em { font-style: normal; font-size: 26px; font-weight: 900; opacity: .55; }
+  .rank div span:last-child { font-size: 14px; color: var(--muted); font-weight: 600; }
+  .rank div:first-child { font-size: 30px; }
+  .rank div:first-child em { opacity: 1; }
+  .chart { display: flex; align-items: flex-end; gap: 3px; height: 160px; }
+  .chart i { flex: 1; background: rgba(255,255,255,.35); border-radius: 3px 3px 0 0; transform-origin: bottom; transform: scaleY(0); transition: transform .9s cubic-bezier(.2,.8,.2,1); }
+  .chart i.peak { background: #fff; }
+  .slide.on .chart i { transform: scaleY(1); }
+  .axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .tile { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.14); border-radius: 18px; padding: 16px; backdrop-filter: blur(6px); }
+  .tile b { display: block; font-size: 32px; font-weight: 900; letter-spacing: -.02em; }
+  .tile span { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .emoji { font-size: 96px; line-height: 1; }
+  .final { justify-content: flex-start; gap: 14px; padding-top: 70px; }
+  .final canvas { width: 100%; height: auto; border-radius: 16px; box-shadow: 0 18px 60px rgba(0,0,0,.5); }
+  .btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btns button, .btns a { flex: 1; min-width: 120px; font: inherit; font-size: 15px; font-weight: 800; padding: 13px 14px; border-radius: 999px; border: 0; cursor: pointer; text-align: center; text-decoration: none; background: #fff; color: #111; }
+  .btns .ghost { background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.25); }
+  .hint { position: absolute; bottom: 22px; left: 0; right: 0; text-align: center; font-size: 12px; color: var(--muted); letter-spacing: .06em; z-index: 5; }
+  .tap { position: absolute; top: 60px; bottom: 0; width: 34%; z-index: 4; cursor: pointer; }
+  .tap.l { left: 0; } .tap.r { right: 0; }
+  .final ~ .tap { display: none; }
+  .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #fff; color: #111; padding: 10px 18px; border-radius: 999px; font-weight: 800; font-size: 14px; opacity: 0; transition: opacity .3s; z-index: 10; }
+  .toast.show { opacity: 1; }
+  .still .rise, .still .slide.on .rise { animation: none; opacity: 1; transform: none; }
+  .still .chart i { transition: none; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .bg b, .rise { animation: none !important; opacity: 1; transform: none; } .chart i { transition: none; } }
+</style>
+</head>
+<body>
+<div class="stage"><div class="story" id="story">
+  <div class="bars" id="bars"></div>
+  <div class="brand"><span>Vibe Wrapped</span><span id="yearTag"></span></div>
+  <div id="slides"></div>
+  <div class="tap l" id="prev" aria-label="Previous"></div>
+  <div class="tap r" id="next" aria-label="Next"></div>
+  <div class="hint" id="hint">tap → or press space</div>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+const DATA = {"year":2026,"availableYears":[2026],"generatedAt":"2026-12-20T14:40:06.538Z","sources":[{"id":"claude","events":39498},{"id":"codex","events":10514}],"totals":{"prompts":5030,"responses":22491,"sessions":532,"activeDays":267,"hours":419.8,"tokens":1690735513,"inputTokens":449820,"outputTokens":23533251,"cacheReadTokens":1576733230,"cacheWriteTokens":90019212,"toolCalls":22491,"linesWritten":191022,"filesEdited":10,"projects":6},"hours":[122,126,184,163,59,2,0,0,0,50,227,264,301,450,270,307,354,291,323,317,328,301,347,244],"weekdays":[692,709,629,736,741,708,815],"months":[349,408,471,474,499,348,460,375,444,447,384,371],"peakHour":13,"peakWeekday":6,"nightShare":0.13001988071570578,"weekendShare":0.30278330019880717,"streak":{"days":15,"from":"2026-09-18","to":"2026-10-02"},"busiestDay":{"date":"2026-04-18","prompts":45},"longestSession":{"minutes":95,"project":"rocket-api","date":"2026-02-06"},"topProjects":[{"name":"rocket-api","prompts":922},{"name":"dotfiles","prompts":910},{"name":"side-hustle-saas","prompts":846},{"name":"pixel-forge","prompts":842},{"name":"ml-playground","prompts":766}],"topLanguages":[{"name":"TypeScript","count":1890},{"name":"YAML","count":997},{"name":"Python","count":959},{"name":"Markdown","count":934},{"name":"Rust","count":925},{"name":"CSS","count":916}],"topTools":[{"name":"Read","count":3764},{"name":"Bash","count":3699},{"name":"Edit","count":3680},{"name":"Glob","count":1944},{"name":"Grep","count":1921},{"name":"Write","count":1901}],"models":[{"name":"Opus 5.5","tokens":467535003,"responses":6246},{"name":"Fable 5.2","tokens":443010072,"responses":5890},{"name":"Sonnet 5.5","tokens":425137167,"responses":5625},{"name":"GPT-5.5-codex","tokens":355053271,"responses":4730}],"prompting":{"avgWords":5.7,"longestWords":15,"polite":1059,"politeShare":0.21053677932405568,"questions":501,"shouty":506,"topOpener":"why"},"fun":{"novels":196.1},"persona":{"id":"delegator","emoji":"🧑‍✈️","title":"The Delegator","tagline":"Why run one agent when you can run a whole team of them?"},"traits":[{"id":"machine","emoji":"🤖","title":"The Machine","tagline":"Rest days are a myth. The streak must go on."},{"id":"speedrunner","emoji":"⚡","title":"The Speedrunner","tagline":"\"fix it.\" \"again.\" \"ship it.\" Words are a luxury."},{"id":"polyglot","emoji":"🌍","title":"The Polyglot","tagline":"Rust on Monday, Python on Tuesday, YAML every single day."}],"demo":true};
+const REPO = 'github.com/enn102567/vibe-wrapped';
+
+const fmt = (n) => {
+  if (n == null || !isFinite(n)) return '0';
+  const a = Math.abs(n), r = (v, s) => (v >= 100 ? Math.round(v) : Math.round(v * 10) / 10) + s;
+  if (a >= 1e12) return r(n / 1e12, 'T'); if (a >= 1e9) return r(n / 1e9, 'B');
+  if (a >= 1e6) return r(n / 1e6, 'M'); if (a >= 1e4) return r(n / 1e3, 'K');
+  return Math.round(n).toLocaleString('en-US');
+};
+const hourLabel = (h) => h == null ? '—' : (h % 12 === 0 ? 12 : h % 12) + (h < 12 ? ' AM' : ' PM');
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const pct = (x) => Math.round((x || 0) * 100) + '%';
+const dur = (m) => !m ? '0 min' : m < 60 ? m + ' min' : Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + (m % 60) + 'm' : '');
+const niceDate = (d) => d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) : '—';
+
+function h(tag, cls, text) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text != null) el.textContent = text;
+  return el;
+}
+function rich(cls, parts) { // parts: strings, or [text] for <strong>
+  const el = h('p', cls);
+  for (const p of parts) el.append(Array.isArray(p) ? h('strong', null, p[0]) : document.createTextNode(p));
+  return el;
+}
+function counter(n, cls = 'huge rise') {
+  const el = h('div', cls, '0');
+  el.dataset.count = n;
+  return el;
+}
+function rank(items, key, unit) {
+  const box = h('div', 'rank rise');
+  items.forEach((x, i) => {
+    const row = h('div');
+    row.append(h('em', null, String(i + 1)), h('span', null, x.name), h('span', null, fmt(x[key]) + (unit ? ' ' + unit : '')));
+    box.append(row);
+  });
+  return box;
+}
+
+const PALETTES = [
+  ['#ff2e93', '#7b2fff', '#ff9a3c'], ['#00d1ff', '#5a3bff', '#00ff9d'], ['#ffd23f', '#ff4e50', '#7d2ae8'],
+  ['#1ed760', '#0b6bff', '#a0ff3c'], ['#ff6ad5', '#8f00ff', '#29d3ff'], ['#ff7a18', '#af002d', '#ffd200'],
+  ['#3a7bd5', '#00d2ff', '#a044ff'], ['#f72585', '#4361ee', '#4cc9f0'], ['#00f5a0', '#00d9f5', '#7d5fff'],
+  ['#ff0844', '#ffb199', '#6a11cb'], ['#c471f5', '#fa71cd', '#fddb92'],
+];
+
+function buildSlides(s) {
+  const t = s.totals;
+  const slides = [];
+  const add = (...children) => { const el = h('section', 'slide'); el.append(...children); slides.push(el); return el; };
+  const yearText = s.year === 'all' ? 'all time' : String(s.year);
+
+  add(h('p', 'kicker rise', 'Your ' + yearText + ' with AI agents'),
+      h('div', 'big rise', 'You didn\'t just code this year.'),
+      h('div', 'huge rise', 'You vibed.'),
+      h('p', 'body rise', s.demo
+        ? 'This is a demo with generated data. Get your own in one command: npx github:enn102567/vibe-wrapped'
+        : 'Let\'s look back at it. Everything was computed on your machine; nothing left it.'));
+
+  add(h('p', 'kicker rise', 'This year you sent'),
+      counter(t.prompts),
+      h('div', 'big rise', 'prompts'),
+      rich('body rise', ['across ', [fmt(t.sessions) + ' sessions'], ' on ', [t.activeDays + ' different days'], '. That\'s about ', [fmt(t.hours) + ' hours'], ' pair-programming with a machine.']));
+
+  add(h('p', 'kicker rise', 'Your agents processed'),
+      counter(t.tokens),
+      h('div', 'big rise', 'tokens'),
+      rich('body rise', ['They wrote ', [fmt(t.outputTokens) + ' tokens'], ' of their own. That\'s roughly ', [s.fun.novels + ' novels'], ' worth of text, and ', [fmt(t.linesWritten) + ' lines of code'], ' landed in your files.']));
+
+  const peak = Math.max(...s.hours, 1);
+  const chart = h('div', 'chart rise');
+  s.hours.forEach((v, i) => { const b = h('i', i === s.peakHour ? 'peak' : ''); b.style.height = Math.max(3, (v / peak) * 100) + '%'; b.style.transitionDelay = (i * 25) + 'ms'; chart.append(b); });
+  const axis = h('div', 'axis rise'); ['00h', '06h', '12h', '18h', '23h'].forEach((x) => axis.append(h('span', null, x)));
+  add(h('p', 'kicker rise', 'Your golden hour'),
+      h('div', 'huge rise', hourLabel(s.peakHour)),
+      chart, axis,
+      rich('body rise', [[pct(s.nightShare)], ' of your prompts came after midnight. ', [pct(s.weekendShare)], ' on weekends. Favourite day: ', [DAYS[s.peakWeekday] || '—'], '.']));
+
+  if (s.topProjects.length) add(h('p', 'kicker rise', 'Where you spent your time'), h('div', 'big rise', 'Top projects'), rank(s.topProjects, 'prompts', 'prompts'));
+  if (s.topLanguages.length) add(h('p', 'kicker rise', 'Your stack, according to your agents'), h('div', 'big rise', s.topLanguages[0].name + ' was your #1'), rank(s.topLanguages, 'count', 'files'));
+  if (s.topTools.length) add(h('p', 'kicker rise', 'What your agents actually did'), h('div', 'big rise', fmt(t.toolCalls) + ' tool calls'), rank(s.topTools, 'count'));
+  if (s.models.length) add(h('p', 'kicker rise', 'Your co-pilots'), h('div', 'big rise', s.models[0].name + ' carried you'), rank(s.models, 'tokens', 'tokens'));
+
+  const tiles = h('div', 'grid2 rise');
+  [[s.streak.days + ' days', 'longest streak'], [dur(s.longestSession.minutes), 'longest session'], [niceDate(s.busiestDay && s.busiestDay.date), 'busiest day'], [fmt(s.busiestDay ? s.busiestDay.prompts : 0), 'prompts that day']]
+    .forEach(([a, b]) => { const tile = h('div', 'tile'); tile.append(h('b', null, a), h('span', null, b)); tiles.append(tile); });
+  add(h('p', 'kicker rise', 'Dedication'), h('div', 'huge rise', s.streak.days + ' days'), h('div', 'big rise', 'in a row. No breaks.'), tiles);
+
+  const pr = s.prompting;
+  const style = [['You averaged ', [pr.avgWords + ' words'], ' per prompt. Your longest one was ', [fmt(pr.longestWords) + ' words'], ' long.']];
+  add(h('p', 'kicker rise', 'How you talk to machines'),
+      h('div', 'big rise', pr.polite ? 'You said please or thanks ' + fmt(pr.polite) + ' times.' : 'You never once said please.'),
+      rich('body rise', style[0]),
+      rich('body rise', ['You asked ', [fmt(pr.questions) + ' questions'], pr.shouty ? ' and went full CAPS LOCK ' : '', pr.shouty ? [pr.shouty + ' times'] : '', '.', pr.topOpener ? ' Favourite opening word: ' : '', pr.topOpener ? ['"' + pr.topOpener + '"'] : '']));
+
+  add(h('p', 'kicker rise', 'Your coding persona is'),
+      h('div', 'emoji rise', s.persona.emoji),
+      h('div', 'huge rise', s.persona.title.replace(/^The /, 'The\n')),
+      h('p', 'body rise', s.persona.tagline),
+      h('p', 'body rise', s.traits.length ? 'With a touch of: ' + s.traits.map((x) => x.emoji + ' ' + x.title.replace(/^The /, '')).join(', ') : ''));
+  slides[slides.length - 1].querySelector('.huge').style.whiteSpace = 'pre-line';
+
+  const final = add();
+  final.classList.add('final');
+  const canvas = h('canvas'); canvas.width = 1080; canvas.height = 1350;
+  const btns = h('div', 'btns');
+  const dl = h('button', null, 'Download card');
+  const share = h('a', 'ghost', 'Share on X');
+  const copy = h('button', 'ghost', 'Copy summary');
+  const replay = h('button', 'ghost', 'Replay');
+  btns.append(dl, share, copy, replay);
+  final.append(h('p', 'kicker', 'Your ' + yearText + ' in one card'), canvas, btns);
+  drawCard(canvas, s);
+
+  const summary = 'My ' + yearText + ' Vibe Wrapped: ' + s.persona.emoji + ' ' + s.persona.title + '\n' +
+    fmt(t.prompts) + ' prompts · ' + fmt(t.tokens) + ' tokens · ' + t.activeDays + ' active days · ' + s.streak.days + '-day streak\n' +
+    'Get yours (100% local): https://' + REPO;
+  share.href = 'https://x.com/intent/post?text=' + encodeURIComponent(summary);
+  share.target = '_blank'; share.rel = 'noopener';
+  dl.onclick = () => { const a = document.createElement('a'); a.download = 'vibe-wrapped-' + s.year + '.png'; a.href = canvas.toDataURL('image/png'); a.click(); toast('Saved!'); };
+  copy.onclick = () => navigator.clipboard.writeText(summary).then(() => toast('Copied!'), () => toast('Copy failed'));
+  replay.onclick = () => go(0);
+  return slides;
+}
+
+function roundRect(ctx, x, y, w, hh, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + hh, r); ctx.arcTo(x + w, y + hh, x, y + hh, r); ctx.arcTo(x, y + hh, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+function drawCard(cv, s) {
+  const ctx = cv.getContext('2d'), W = cv.width, H = cv.height, t = s.totals;
+  const font = (w, px) => w + ' ' + px + 'px "Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif';
+  const g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, '#2a0845'); g.addColorStop(.5, '#6441a5'); g.addColorStop(1, '#ff2e93');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  [[180, 220, 380, 'rgba(0,209,255,.35)'], [900, 520, 420, 'rgba(255,210,63,.28)'], [380, 1180, 460, 'rgba(30,215,96,.25)']].forEach(([x, y, r, c]) => {
+    const rg = ctx.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, c); rg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+  });
+  ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.font = font(800, 30); ctx.fillText('VIBE WRAPPED ' + (s.year === 'all' ? '· ALL TIME' : s.year), 70, 110);
+  ctx.font = '120px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; ctx.fillText(s.persona.emoji, 62, 270);
+  ctx.fillStyle = '#fff'; ctx.font = font(900, 84); ctx.fillText(s.persona.title, 70, 390, W - 140);
+  ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.font = font(600, 32);
+  wrap(ctx, s.persona.tagline, 70, 450, W - 140, 42, 2);
+  const stats = [[fmt(t.prompts), 'prompts'], [fmt(t.tokens), 'tokens'], [String(t.activeDays), 'active days'], [fmt(t.hours) + 'h', 'with agents'], [s.streak.days + 'd', 'longest streak'], [fmt(t.linesWritten), 'lines by AI']];
+  stats.forEach(([v, l], i) => {
+    const x = 70 + (i % 2) * 480, y = 580 + Math.floor(i / 2) * 170;
+    ctx.fillStyle = 'rgba(255,255,255,.12)'; roundRect(ctx, x, y, 460, 150, 28); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = font(900, 64); ctx.fillText(v, x + 32, y + 82, 400);
+    ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.font = font(700, 26); ctx.fillText(l, x + 34, y + 124);
+  });
+  ctx.fillStyle = '#fff'; ctx.font = font(800, 30);
+  const lang = s.topLanguages.slice(0, 3).map((x) => x.name).join(' · ') || '—';
+  const model = (s.models[0] && s.models[0].name) || '—';
+  ctx.fillText('Top stack  ' + lang, 70, 1120, W - 140);
+  ctx.fillText('Top model  ' + model + '   ·   Peak  ' + hourLabel(s.peakHour), 70, 1170, W - 140);
+  ctx.fillStyle = 'rgba(255,255,255,.65)'; ctx.font = font(700, 28); ctx.fillText('get yours →', 70, 1280);
+  ctx.textAlign = 'right'; ctx.fillText(REPO, W - 70, 1280); ctx.textAlign = 'left';
+}
+function wrap(ctx, text, x, y, maxW, lh, maxLines) {
+  const words = text.split(' '); let line = '', n = 0;
+  for (const w of words) { const test = line ? line + ' ' + w : w; if (ctx.measureText(test).width > maxW && line) { ctx.fillText(line, x, y + n * lh); line = w; if (++n >= maxLines) return; } else line = test; }
+  if (line) ctx.fillText(line, x, y + n * lh);
+}
+
+function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 1400); }
+
+let slides = [], cur = -1, timer = null, autoplay = true;
+const DUR = 7000;
+function countUp(el) {
+  if (!autoplay) { el.textContent = fmt(+el.dataset.count); return; }
+  const target = +el.dataset.count, start = performance.now(), d = 1400;
+  const step = (now) => { const p = Math.min(1, (now - start) / d), e = 1 - Math.pow(1 - p, 4); el.textContent = fmt(target * e); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function go(i) {
+  if (i < 0 || i >= slides.length) return;
+  cur = i;
+  slides.forEach((sl, k) => sl.classList.toggle('on', k === i));
+  [...document.querySelectorAll('.bars span')].forEach((b, k) => { b.className = k < i ? 'done' : k === i ? 'active' : ''; });
+  const bar = document.querySelectorAll('.bars span')[i]; const inner = bar.firstChild; inner.style.animation = 'none'; void inner.offsetWidth; inner.style.animation = '';
+  slides[i].querySelectorAll('[data-count]').forEach(countUp);
+  const pal = PALETTES[i % PALETTES.length];
+  const bg = slides[i].querySelector('.bg'); [...bg.children].forEach((b, k) => b.style.background = pal[k]);
+  const last = i === slides.length - 1;
+  document.getElementById('hint').style.display = last ? 'none' : '';
+  ['prev', 'next'].forEach((id) => document.getElementById(id).style.display = last ? 'none' : '');
+  clearTimeout(timer);
+  if (!last && autoplay) timer = setTimeout(() => go(cur + 1), DUR);
+}
+
+function init() {
+  document.getElementById('yearTag').textContent = DATA.year === 'all' ? 'All time' : DATA.year;
+  document.title = 'Vibe Wrapped ' + DATA.year;
+  slides = buildSlides(DATA);
+  const host = document.getElementById('slides');
+  const bars = document.getElementById('bars');
+  document.documentElement.style.setProperty('--dur', DUR + 'ms');
+  slides.forEach((sl) => {
+    const bg = h('div', 'bg'); bg.append(h('b'), h('b'), h('b')); sl.prepend(bg);
+    host.append(sl);
+    const b = h('span'); b.append(h('i')); bars.append(b);
+  });
+  document.getElementById('next').onclick = () => go(cur + 1);
+  document.getElementById('prev').onclick = () => go(cur - 1);
+  addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(cur + 1); }
+    if (e.key === 'ArrowLeft') go(cur - 1);
+  });
+  const m = /^#(card|\d+)$/.exec(location.hash);
+  if (m && m[1] === 'card') { // bare card, for screenshots
+    const cv = slides[slides.length - 1].querySelector('canvas');
+    document.body.replaceChildren(cv);
+    cv.style.cssText = 'width:100vw;height:100vh;display:block';
+    return;
+  }
+  if (m) { autoplay = false; document.body.classList.add('still'); document.getElementById('story').style.cssText = 'width:100vw;height:100vh;border-radius:0'; go(Math.min(+m[1], slides.length - 1)); return; }
+  go(0);
+}
+init();
+</script>
+</body>
+</html>

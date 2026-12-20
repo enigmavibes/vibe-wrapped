@@ -1,0 +1,43 @@
+{
+  "name": "vibe-wrapped",
+  "version": "0.1.0",
+  "description": "Spotify Wrapped for your AI coding agents. Turns your local Claude Code & Codex logs into a shareable year-in-review. 100% offline, zero dependencies.",
+  "type": "module",
+  "bin": {
+    "vibe-wrapped": "bin/cli.js"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "scripts": {
+    "start": "node bin/cli.js",
+    "demo": "node bin/cli.js --demo",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "claude-code",
+    "codex",
+    "wrapped",
+    "ai",
+    "vibe-coding",
+    "cli",
+    "year-in-review",
+    "llm",
+    "developer-tools",
+    "stats"
+  ],
+  "author": "enn102567",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/enn102567/vibe-wrapped.git"
+  },
+  "homepage": "https://github.com/enn102567/vibe-wrapped#readme",
+  "bugs": {
+    "url": "https://github.com/enn102567/vibe-wrapped/issues"
+  }
+}

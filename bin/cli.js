@@ -1,0 +1,115 @@
+#!/usr/bin/env node
+import { writeFileSync, readFileSync, mkdirSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { spawn } from 'node:child_process';
+import { parseArgs } from 'node:util';
+import * as claude from '../src/sources/claude.js';
+import * as codex from '../src/sources/codex.js';
+import { computeStats } from '../src/stats.js';
+import { renderTerminal } from '../src/terminal.js';
+import { renderHtml } from '../src/html.js';
+import { demoEvents } from '../src/demo.js';
+
+const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+const SOURCES = { claude, codex };
+
+const HELP = `
+  vibe-wrapped ${pkg.version}
+  Spotify Wrapped for your AI coding agents. 100% local.
+
+  Usage
+    npx github:enn102567/vibe-wrapped [options]
+
+  Options
+    --year <yyyy>        Year to wrap (default: current year)
+    --all                Use your whole history instead of one year
+    --source <list>      Comma-separated sources: claude,codex (default: all found)
+    --out <file>         Where to write the story page (default: ./vibe-wrapped-<year>.html)
+    --no-open            Don't open the story page in your browser
+    --no-html            Terminal summary only
+    --json               Print raw stats as JSON (no prompt text, ever)
+    --hide-projects      Replace project names with "secret project #n"
+    --demo               Use generated demo data (try it without any logs)
+    -v, --version        Print version
+    -h, --help           Show this help
+`;
+
+function openInBrowser(file) {
+  const cmd = process.platform === 'win32' ? 'cmd' : process.platform === 'darwin' ? 'open' : 'xdg-open';
+  const args = process.platform === 'win32' ? ['/c', 'start', '""', `"${file}"`] : [file];
+  try {
+    spawn(cmd, args, { stdio: 'ignore', detached: true, windowsVerbatimArguments: process.platform === 'win32' }).on('error', () => {}).unref();
+  } catch {
+    /* no browser available: the path is printed anyway */
+  }
+}
+
+async function* merge(iters) {
+  for (const it of iters) yield* it;
+}
+
+async function main() {
+  const { values: o } = parseArgs({
+    options: {
+      year: { type: 'string' },
+      all: { type: 'boolean', default: false },
+      source: { type: 'string' },
+      out: { type: 'string' },
+      'no-open': { type: 'boolean', default: false },
+      'no-html': { type: 'boolean', default: false },
+      json: { type: 'boolean', default: false },
+      'hide-projects': { type: 'boolean', default: false },
+      demo: { type: 'boolean', default: false },
+      version: { type: 'boolean', short: 'v', default: false },
+      help: { type: 'boolean', short: 'h', default: false },
+    },
+    allowPositionals: false,
+  });
+
+  if (o.help) return void console.log(HELP);
+  if (o.version) return void console.log(pkg.version);
+
+  const year = o.year ? Number(o.year) : new Date().getFullYear();
+  if (!Number.isInteger(year) || year < 2000 || year > 3000) throw new Error(`Invalid --year: ${o.year}`);
+
+  let iter;
+  if (o.demo) iter = demoEvents(year);
+  else {
+    const wanted = o.source ? o.source.split(',').map((x) => x.trim().toLowerCase()) : Object.keys(SOURCES);
+    for (const w of wanted) if (!SOURCES[w]) throw new Error(`Unknown source "${w}". Available: ${Object.keys(SOURCES).join(', ')}`);
+    iter = merge(wanted.map((w) => SOURCES[w].events()));
+  }
+
+  if (!o.json) process.stderr.write('  reading your agent logs locally…\r');
+  const stats = await computeStats(iter, { year, all: o.all, hideProjects: o['hide-projects'] });
+  if (!o.json) process.stderr.write(process.stderr.isTTY ? '\r\x1b[K' : '\n');
+  if (o.demo) stats.demo = true;
+
+  if (o.json) return void console.log(JSON.stringify(stats, null, 2));
+
+  if (!stats.totals.prompts) {
+    const others = stats.availableYears.filter((y) => y !== year);
+    console.error(`\n  No AI coding activity found for ${o.all ? 'any year' : year}.`);
+    if (others.length && !o.all) console.error(`  Found activity in: ${others.join(', ')} → try --year ${others[others.length - 1]} or --all`);
+    else console.error('  Looked in ~/.claude/projects and ~/.codex/sessions. Try --demo to see what it looks like.');
+    process.exitCode = 1;
+    return;
+  }
+
+  console.log(renderTerminal(stats));
+
+  if (!o['no-html']) {
+    const out = resolve(o.out || `vibe-wrapped-${stats.year}.html`);
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(out, renderHtml(stats));
+    console.log(`  ✦ Your story is ready: ${out}`);
+    if (!o['no-open']) openInBrowser(out);
+    else console.log('    open it in a browser to watch & download your card');
+    console.log('');
+  }
+}
+
+main().catch((err) => {
+  console.error(`\n  vibe-wrapped: ${err.message}`);
+  process.exitCode = 1;
+});
